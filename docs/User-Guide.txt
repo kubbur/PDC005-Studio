@@ -1,0 +1,145 @@
+PDC005 Studio 1.2.0
+Independent USB-C cable configurator for macOS 12 or later
+Apple silicon and Intel • WITRN PDC005.DFU • 0716:5105 • firmware v1.1
+
+START WITHOUT A CABLE
+
+Open the app in the extracted folder. The window title should show 1.2.0.
+The app runs locally using macOS frameworks, without Python or a driver.
+
+• Choose Cable > Test Confirmation… in the menu bar. Check the test box
+  and click Run Test. Expect “Confirmation test passed” in the footer.
+  This exercises the native controls involved in the earlier freeze.
+  If the test stalls or fails, stop before attempting a live write.
+• Choose Try demo > Preview write to see all seven stages and the final
+  result. This simulation sends no USB commands. Exit demo to use USB.
+• Open Guide or the question marks next to the controls for explanations
+  of voltage modes, current, E-Mark, EPR, SPR, PPS, AVS and charger history.
+
+PROFILES ON THIS MAC
+
+Edit the output and choose Save profile. Enter a name and an optional note.
+Use + for a new profile from the editor. Select a profile to load it. Edit
+its values and choose Save changes to update it. The ••• menu lets you
+rename, duplicate or delete a profile. Built-ins are read-only starting
+points. You can save your own version of any of them.
+
+Names and notes stay on this Mac. Up to 100 custom profiles are kept in
+~/Library/Application Support/PDC005 Studio/profiles.json
+The last version before a change is kept as profiles.previous.json in the
+same folder. If the file changes outside Studio, reopen the app. If the
+file is unreadable, keep a copy of both files before attempting recovery.
+
+Saving a profile never programs the cable. Reading the cable replaces
+the editor draft. Save any draft you want to keep before reading.
+
+SHARING PROFILES
+
+Choose Export in the sidebar or Profiles > Export Profiles in the menu bar.
+Select one or more saved profiles, or switch to Built-in. Only items in the
+active group are exported. Save edits before exporting. Personal notes are
+excluded unless you select Include notes. Built-in notes, including safety
+guidance, are included by default. Pick a new .json filename. Existing files
+are never replaced. Share the resulting file yourself.
+
+The file contains profile names, selected notes and power settings. USB
+history, cable IDs and computer details are excluded. Review your own text
+for anything private. The app sends nothing over the network.
+
+Choose Import and select a JSON file exported by Studio. Check voltage,
+current, mode, E-Mark and EPR before choosing entries to add. Existing
+profiles stay intact. Matches are skipped and name conflicts receive a
+numbered suffix. The preview shows each result. Cancel to leave the library
+untouched. Imported settings never load into the editor automatically.
+Select an imported profile yourself to use it.
+
+Each file can hold up to 100 profiles and 128 KiB of UTF-8 JSON. Files
+with unsupported versions or invalid profiles are rejected as a whole.
+Your existing 1.1.0 profile library stays in its usual location. Use Export
+to create a shareable file from it.
+
+CURRENT REQUESTS AND 5 V FALLBACK
+
+With Set amps, a power bank that cannot supply the requested current at
+the target voltage may fall back to 5 V. For example, asking for 5 A at
+13.8 V from a 3 A port can result in 5 V output. Other sources may ignore
+the request. Check the actual port and supply with the equipment unplugged.
+Use Auto when an explicit current request is unnecessary.
+
+QMX DEVICE PROFILES
+
+Select the QMX profile that matches the radio's hardware build. The winding
+of transformer T501 determines whether it is built for 9 V or 12 V. Applying
+12 V to a 9 V build can damage the final amplifier. Neither build should
+receive 13.8 V. Verify the voltage and center-positive 2.1 mm plug with a
+meter before connecting the radio.
+
+Both presets use Custom voltage, Auto current, E-Mark off and EPR off.
+Custom allows the cable to consider adjustable power options when the
+charger lacks a matching fixed voltage. While a built-in QMX profile is
+selected, Studio blocks edits above that build's voltage from being saved
+or written. This guard belongs to the selected built-in preset. The cable
+does not know what is connected. Generic and user-created profiles do not
+carry this guard. Always check the actual output.
+
+PROGRAM A CABLE
+
+1. Disconnect the barrel plug from all equipment. Close other utilities
+   for this cable. Connect one supported PDC005 directly to the Mac.
+2. Click Read cable (Command-R). Check Saved on cable. A blank cable has
+   no saved setting. Choose a profile or edit the output before writing.
+3. Match the equipment's input rating. Make sure the cable, plug and
+   intended power source can handle the required voltage and current.
+   A current request cannot increase a charger's rating or protect against
+   overcurrent. Charger history is cached and may belong to another port.
+4. Click Review write. Compare the saved and new settings. Confirm only
+   when the barrel plug is free. Programming erases and rewrites the
+   settings page. Keep the Mac awake and USB connected until the result.
+5. Expect “Write verified” after two independent reads match the requested
+   record. If verification fails, keep the equipment disconnected. Read
+   the cable again and inspect Details (Command-I) before deciding how
+   to proceed. The app never retries a write automatically.
+6. To check persistence, reconnect to the Mac and read again. Then use
+   the intended power source and a meter to check actual output voltage
+   and polarity before attaching equipment. Failed negotiation may leave
+   5 V at the plug. Studio cannot configure a 0 V cutoff.
+
+After a verified change from a recognized profile, Details > Load previous
+profile restores the old values to the editor for this connection. A new
+review and confirmation are required to write them. Disconnecting clears
+that temporary copy. Save a named copy first if you need it later. Studio
+cannot restore a blank page or repair firmware.
+
+BUILD AND TEST NOTES
+
+This build is ad hoc signed and has no Apple Developer ID or notarization.
+macOS may block it. Source and an optional build-mac.sh script are included
+for inspection and local builds with the Apple command line tools. The
+script runs three test suites, builds in a new folder and uses the local
+codesign tool. It needs no cable. See Apple's guidance below for warnings.
+
+This release was cross-compiled and tested with simulated USB devices, an
+interface test harness and temporary profile files. The executable page
+hashes and bundled resources were checked on both architectures. The
+native file pickers, confirmation sheet, Apple tools and a physical cable
+have not been tested with this build.
+
+Studio compares two reads, checks the USB attachment and inspects 1 KiB
+at 0x0800EC00 before unlocking. It requires bytes beyond the known 12-byte
+settings record in that area to be FF. The physical erase size has not
+been independently verified. Power loss can corrupt settings.
+
+REFERENCES
+
+WITRN product documentation
+https://www.witrn.com/?p=3346
+USB-IF overview of USB Power Delivery
+https://usb.org/usb-charger-pd
+Wire format and reference bytes from k96e/PDC005_Config
+https://github.com/k96e/PDC005_Config/tree/6fa0f986d93f47e154ef14516d3564ab849f621c
+QRP Labs QMX assembly manual, sections on T501 and power supply
+https://qrp-labs.com/images/qmx/manuals/assembly_1_04r.pdf
+Manual for the optional Xiegu X6200 profile
+https://www.randl.com/man2/xiegu/x6200.pdf
+Apple guidance on opening apps
+https://support.apple.com/en-us/102445

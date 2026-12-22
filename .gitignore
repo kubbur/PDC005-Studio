@@ -1,0 +1,10 @@
+.DS_Store
+/build.*/
+*.app/
+*.dSYM/
+*.o
+*.log
+profiles.json
+profiles.previous.json
+.library.lock
+.save-*

@@ -1,0 +1,1521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>PDC005 Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#131517;--card:#1e2125;--line:#363a40;--text:#f4f5f7;--muted:#a7afb9;--gold:#ffba55;--green:#76e4b1;--red:#ff9484;--mono:ui-monospace,"SF Mono",Menlo,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--text);font:13px/1.4 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#app{min-height:100vh;max-width:1140px;margin:auto;display:flex;flex-direction:column}
+header,footer,.row,.group,.end,button,.seg,.center,.unit,.stat{display:flex;align-items:center}
+header,footer,.row{justify-content:space-between}
+header,footer{padding:0 25px;gap:16px}
+header{height:76px}
+footer{min-height:79px}
+h1,h2,h3,p,pre{margin:0}
+h1{font-size:18px;letter-spacing:-.5px;line-height:1.2}
+h2{font-size:17px;letter-spacing:-.45px;font-weight:630}
+h3{font-size:13px;font-weight:560}
+small,.hint{display:block;font-size:12px;color:var(--muted)}
+.group,.end{gap:10px}
+.brand{gap:11px}
+.brand small{font-size:11px;margin-top:2px;letter-spacing:.45px}
+.mark{width:37px;height:37px}
+.stat{gap:8px;font-size:12px;margin-right:7px;color:#c2c8d0}
+.dot{height:7px;width:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px #ffffff0c;flex-shrink:0}
+.good{color:var(--green)!important}
+.warn{color:var(--gold)!important}
+.bad{color:var(--red)!important}
+button,select,input{font:inherit;color:inherit}
+button,select{background:#2d3136;border:1px solid #ffffff14;border-radius:8px;padding:0 13px;font-weight:550;font-size:12.5px;height:34px;justify-content:center;gap:7px;white-space:nowrap;cursor:pointer}
+button:hover:enabled,select:hover{background:#393e45}
+button:active:enabled{filter:brightness(.87)}
+button:disabled{cursor:default;color:#858e98;background:#25282d;border-color:#ffffff0a}
+button:focus-visible,input:focus-visible,select:focus-visible,#report:focus{outline:2px solid var(--gold);outline-offset:2px}
+button.icon{width:34px;padding:0}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;flex-shrink:0}
+button.primary{background:var(--gold);color:#241703;border-color:#ffcb7b;font-weight:640}
+button.primary:hover:enabled{background:#ffca7b}
+button.primary:disabled{color:#bca077;background:#493c2c;border-color:#594a36}
+button.line{background:transparent;border-color:#444951}
+button.gold{color:var(--gold);border-color:#725333;background:#382e21;height:29px;font-size:12px;padding:0 10px}
+button.gold:hover:enabled{background:#493722}
+button.ghost{border:0;background:transparent;color:#cdd2da}
+button.ghost:hover:enabled{color:white}
+button.ghost:disabled{color:#787f87}
+main{padding:0 24px;display:grid;grid-template-columns:minmax(0,1.07fr) minmax(0,1fr);gap:16px;flex:1}
+.card{border:1px solid #35393d;border-radius:16px;background:var(--card);box-shadow:0 3px 6px #0001;padding:19px 21px;min-width:0}
+#edit,#right,#intro,#cachePanel{display:flex;flex-direction:column}
+#edit{justify-content:space-between;gap:15px}
+#edit.off .fields{opacity:.70}
+.fields{display:flex;flex-direction:column;justify-content:space-evenly;flex:1;gap:13px}
+.seg{padding:3px;border:1px solid #ffffff0a;background:#141618;border-radius:10px;gap:1px}
+.seg button{height:28px;flex:1;padding:0 11px;border:1px solid transparent;color:var(--muted);background:none;font-size:12px}
+.seg button[aria-pressed=true]{color:var(--text);background:#393e45;border-color:#ffffff13;box-shadow:0 1px 3px #0004;border-radius:7px}
+.seg.small button{height:24px;font-size:12px}
+.volts{border:1px solid #393d41;border-radius:12px;background:linear-gradient(130deg,#181a1d,#121416);padding:14px 15px 13px}
+.volts .row{margin-top:4px}
+.cap{color:var(--muted);font-size:10.5px;line-height:1.3;text-transform:uppercase;letter-spacing:1.2px;font-weight:600}
+.cap em{font-style:normal;color:var(--gold)}
+input[type=text]{background:transparent;border:0;outline:none;padding:0;letter-spacing:-1.9px;font-family:var(--mono);font-weight:520;color:var(--gold);font-variant-numeric:tabular-nums}
+input::selection{background:#754f24;color:#fff}
+.unit{justify-content:center;gap:6px}
+.unit b{font:500 22px var(--mono);color:#dca151;align-self:flex-end;margin-bottom:6px}
+#voltage{font-size:clamp(37px,5vw,47px);width:5.25ch;text-align:center;line-height:1.25}
+.volts:focus-within{border-color:var(--gold)}
+#stepDown,#stepUp{height:33px;width:33px;border-radius:50%;padding:0}
+#picks{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:10px}
+#picks button{height:26px;padding:0;font:500 11.5px var(--mono);color:#bec5ce;background:#24272b;border-radius:6px}
+#picks button:hover:enabled{background:#373d42}
+#picks button[aria-pressed=true]{color:var(--gold);border-color:#97672e}
+.setting{gap:8px;min-height:37px}
+.setting small,.setting .hint{margin-top:2px;font-size:11.5px}
+label{display:block}
+#amps{font-size:14px;letter-spacing:0;width:5ch;text-align:right;border-bottom:1px solid #ac7a36}
+#amps:focus-visible{outline:none}
+#ampRow{color:var(--gold)}
+#ampRow span{margin-left:6px}
+hr{border:none;border-bottom:1px solid var(--line);width:100%;margin:0}
+.switch{width:38px;height:23px;border:0;border-radius:15px;background:#555b63;position:relative;padding:0;flex-shrink:0}
+.switch:hover:enabled{background:#6d737b}
+.switch:before{position:absolute;left:3px;content:"";height:17px;width:17px;background:white;border-radius:50%;box-shadow:0 1px 3px #0003}
+.switch[aria-checked=true]{background:var(--gold)}
+.switch[aria-checked=true]:before{left:18px;background:#251b0f}
+.switch[aria-checked=true]:hover:enabled{background:#ffcd80}
+.switch[disabled]{opacity:.7}
+#right{gap:14px}
+#intro{flex:1;align-items:center;justify-content:center;text-align:center;gap:12px;background:radial-gradient(ellipse 75% 52% at 50% 34%,#2e3338,#1d2024)}
+#intro h2{font-size:20px}
+#art{width:100%;max-width:325px;max-height:210px}
+#guide{color:#bac1cb;line-height:1.6;max-width:280px;font-size:13px}
+#demo{margin-top:9px}
+#saved{display:flex;flex-direction:column;justify-content:space-between;gap:11px}
+#saved.verified{background:linear-gradient(115deg,#16362b,#1c2c27);border-color:#3b936e}
+#saved.verified #savedMode,#saved.verified #savedTitle{color:var(--green)}
+#note.good,#note.bad{font-weight:530}
+#note.bad{padding:8px 10px;background:#ff948410;border-radius:8px}
+#saved h2,#cachePanel h2{font-size:16px}
+.badge{font-size:11px;line-height:21px;background:#ffffff09;border-radius:6px;padding:0 8px;font-weight:550}
+.badge.good{background:#61daaa12}
+.badge.warn{background:#ffba5512}
+.badge.bad{background:#ff948412}
+#savedVolts{font:520 29px/1.1 var(--mono);letter-spacing:-1.25px}
+#savedOther{line-height:1.45;color:#c0c7d1;font-size:12px}
+#savedMain{gap:9px}
+#cachePanel{flex:1;justify-content:space-between;gap:13px}
+#cacheHint{margin-top:4px;font-size:11.5px}
+#ppsText{font-family:var(--mono);font-size:14px;letter-spacing:-.3px}
+#ppsUnit{color:#c4cbd2;font:13px var(--mono)}
+.scale{position:relative;height:8px;background:#111316;border-radius:4px;margin:16px 0 8px}
+#range{position:absolute;top:0;height:100%;background:#66d6ad;border-radius:4px}
+#pin{position:absolute;width:2px;background:var(--gold);margin-left:-1px;height:16px;top:-4px;box-shadow:0 0 0 1px #1117}
+#pin:before{content:"";background:var(--gold);position:absolute;width:6px;height:6px;top:-2px;left:-2px;border-radius:50%}
+.scaleLabels{color:#9da7b2;font:10.5px var(--mono)}
+#fixed{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#fixed div{display:flex;flex:1;min-width:41px;flex-direction:column;align-items:center;background:#282c31;border-radius:7px;padding:6px 3px;gap:2px;font:12px var(--mono)}
+#fixed small{font:11px var(--mono)}
+#verdict{line-height:1.45;font-size:12px;display:flex;gap:9px;background:#16191c;padding:11px;border-radius:10px}
+#verdict svg{margin-top:1px}
+#explain{font-size:12px;color:#bac2ca;margin-top:3px}
+#note{display:flex;align-items:center;gap:10px;color:#c2c8cf;font-size:12px;max-width:610px}
+#note svg{width:18px;height:18px}
+#write{height:37px;padding:0 17px}
+#overlay{position:fixed;inset:0;background:#090b0dbd;display:flex;align-items:center;justify-content:center;z-index:2}
+.panel{width:min(92%,590px);padding:23px;box-shadow:0 16px 50px #0008;display:flex;flex-direction:column;gap:16px;max-height:94vh}
+#report{white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;min-height:130px;font:12px/1.65 var(--mono);padding:14px 16px;border-radius:10px;background:#141619;color:#e2e6ea;-webkit-user-select:text;user-select:text}
+#sample{max-width:216px}
+#copyMessage{flex:1}
+@media(max-height:623px),(max-width:850px){
+header{height:64px}footer{min-height:65px}header,footer{padding:0 18px}
+main{padding:0 17px;gap:12px}.card{padding:14px 16px;border-radius:13px}
+#edit,.fields,#right,#cachePanel{gap:10px}.volts{padding:10px 12px}
+#voltage{font-size:36px}#picks{margin-top:6px}#savedVolts{font-size:24px}
+#savedOther{font-size:11px}#art{max-height:165px}.setting small{font-size:11px}
+#intro h2{font-size:18px}#guide{font-size:12px}#note{font-size:11.5px}
+}
+@media(min-height:720px){.fields{gap:20px}main{max-height:675px}#app{justify-content:center}#edit,#cachePanel{padding:25px}}
+/* Profiles, terminology and programming feedback */
+#app{max-width:1300px}
+main{grid-template-columns:218px minmax(0,1.05fr) minmax(0,1fr);gap:14px}
+header{height:74px}footer{min-height:73px}
+#side{padding:0;display:flex;flex-direction:column;min-height:0;position:relative;background:#191c20}
+.sideTop{padding:18px 15px 15px 17px;border-bottom:1px solid var(--line)}
+.sideTop .group{gap:7px}
+.sideTop h2{font-size:16px}
+.sideTop svg{color:var(--muted)}
+#side .smallIcon{width:26px;height:26px;border:0;background:transparent;padding:0}
+#side .smallIcon:hover:enabled{background:#ffffff12}
+#side .smallIcon svg{width:15px;height:15px}
+#side #createProfile{background:#3b3123;border:1px solid #725333}
+#side #createProfile svg{color:var(--gold)}
+#side #createProfile:hover:enabled{background:#554125}
+.sideBody{position:relative;flex:1;min-height:0}
+#profileScroll{position:absolute;inset:0;overflow-y:auto;padding:14px 10px 16px;scrollbar-width:thin}
+.sideLabel{margin:2px 6px 9px;letter-spacing:1.1px;color:#98a2af;font-size:10px}
+#side hr{margin:14px auto;width:calc(100% - 12px)}
+#emptyLibrary{font-size:12px;color:#a5aeb9;line-height:1.55;margin:0 7px 8px}
+#emptyLibrary strong{font-weight:540;color:#d9dde1}
+.item{display:flex;align-items:center;border:1px solid transparent;border-radius:9px;gap:2px;margin:2px 0}
+.item:hover{background:#ffffff08}
+.item.current{background:#ffba5514;border-color:#92662b99}
+.item.current .profileName,.item.current .i{color:var(--gold)}
+.item .load{display:flex;align-items:center;justify-content:flex-start;gap:9px;min-height:38px;height:auto;overflow:hidden;background:none;line-height:1.4;border:0;border-radius:8px;padding:8px 9px;flex:1;min-width:0;text-align:left}
+.item .load:enabled:hover{background:none}
+.item .load svg{width:15px;height:15px;color:#8e9cae}
+.item .load span{display:block}
+.item .labelBox{min-width:0;flex:1}
+.item .profileName,.item .meta,.crop{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .profileName{font-size:12.5px;font-weight:530}
+.item .meta{font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+.item .tag{color:#aab3c0;font:11.5px var(--mono);letter-spacing:-.25px}
+.item .manage{flex-shrink:0;color:#aab3c0;margin-right:4px}
+#storeHint{padding:11px 15px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.42;color:#a6aebb;display:flex;gap:7px;align-items:center;overflow-wrap:anywhere}
+#storeHint .i{width:14px}
+#drawerButton,#hideLibrary,#shade{display:none}
+#headEdit{gap:8px;min-height:36px}
+#headEdit>div{min-width:0}
+#headEdit button{flex-shrink:0}
+#activeName{font-size:11.5px;margin-top:2px;color:var(--muted);max-width:22vw;display:block}
+#profileNote{font-size:11.5px;overflow-wrap:anywhere;max-height:45px;overflow:auto;color:#c0c7d1;margin-top:-5px}
+#edit{gap:13px}
+#edit .fields{gap:12px}
+#edit .volts{padding:13px 15px}
+#edit h3,.withHelp{display:flex;align-items:center;gap:5px}
+#edit h3{font-weight:580}
+.modeGroup .seg{flex:1}
+.modeGroup{gap:7px}
+button.tip{width:20px;height:20px;padding:0;border:0;background:transparent;color:#a3adba;flex:0 0 20px;border-radius:50%}
+button.tip .i{width:15px;height:15px}
+button.tip:enabled:hover{background:#ffffff12;color:var(--gold)}
+.setting small{max-width:235px}
+#modeLine{display:flex;align-items:center;gap:5px;margin-top:6px}
+#modeHint{font-size:11.5px}
+#voltage[readonly]{cursor:default}
+#intro #art{max-height:195px}
+#cacheTitle{display:flex;gap:5px;align-items:center}
+#right #cachePanel{gap:10px}
+#ppsText{font-size:13px}
+#helpBtn{gap:6px}
+.cover{position:fixed;inset:0;z-index:5;background:#080a0cc9;display:flex;align-items:center;justify-content:center}
+.cover .panel{max-height:94vh;border-color:#424850;overflow:auto}
+.cover h2{font-size:18px}
+#formPanel,#progressCard{width:min(92%,480px)}
+#formPanel .introText{margin-top:-6px;color:#b5bdc7;font-size:12.5px}
+#formPanel label{font-size:12px;font-weight:550}
+#formPanel input{display:block;background:#121416;border:1px solid #41474f;width:100%;padding:10px 11px;border-radius:8px;font:13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;letter-spacing:0;color:var(--text);margin-top:5px}
+#formPanel input:focus-visible{outline:1px solid var(--gold);outline-offset:0}
+#formMessage{font-size:12px;overflow-wrap:anywhere;line-height:1.5}
+#formActionRow{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+#remove{margin-right:auto}
+#profileSummary,#writeSummary{background:#141619;border:1px solid #343a40;border-radius:10px;padding:13px 14px;color:#cbd1d9;line-height:1.6;font-size:12px;overflow-wrap:anywhere}
+#profileSummary strong,#writeSummary strong{display:block;font:600 17px var(--mono);color:var(--gold);margin-bottom:6px}
+.destructive,.destructive:hover:enabled{color:#ff9f90;border-color:#934337;background:#4e2824}
+#formActionRow button{font-size:12px}
+#helpPanel{width:min(94%,682px);overflow:hidden;max-height:min(88vh,630px);gap:14px}
+#helpPanel h2{gap:9px}
+#helpPanel h2 .i{color:var(--gold);width:20px;height:20px}
+#guideBody{display:grid;grid-template-columns:163px minmax(0,1fr);gap:15px;border-top:1px solid var(--line);padding-top:15px;min-height:0}
+#guideNav,#guidance{overflow:auto;scrollbar-width:thin}
+#guideNav button{width:100%;background:none;justify-content:flex-start;font-size:12px;font-weight:500;border:1px solid transparent;padding:0 10px;color:#bec6d1;margin-bottom:4px}
+#guideNav button:hover{background:#ffffff0c}
+#guideNav button[aria-pressed=true]{background:#ffbb5514;color:var(--gold);border-color:#ffba5522}
+#guidance{padding:7px 7px 3px 2px;line-height:1.58;-webkit-user-select:text;user-select:text}
+#guidance h3{font-size:17px;font-weight:600;line-height:1.3;letter-spacing:-.35px;margin-bottom:10px}
+#guidance p{font-size:13px;color:#cbd2db;margin-bottom:12px}
+#guidance p strong{color:#fff;font-weight:600}
+#guidance p.callout{padding:12px 14px;background:#15171a;border-radius:9px;border:1px solid #373b40;color:#f5d198;font-size:12.5px}
+#testButton{height:31px;width:fit-content}
+#progressCard{gap:15px}
+#progressCard .cap{display:block;margin-bottom:5px}
+#stepNumber{font:12px var(--mono);color:var(--muted)}
+#stepTrack{height:6px;background:#0c0e10;border-radius:3px;overflow:hidden}
+#stepValue{height:100%;background:var(--gold);transition:width .14s ease;border-radius:3px}
+#phaseList{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+#phaseList li{display:flex;align-items:center;gap:10px;color:#919ca9;line-height:1.55}
+#phaseList b{border-radius:50%;width:16px;height:16px;background:#3c4149;display:grid;place-content:center;font:10px var(--mono)}
+#phaseList .done{color:#dce4ea}
+#phaseList .done b{background:#193f32;color:var(--green)}
+#phaseList .now{color:var(--gold);font-weight:600}
+#phaseList .now b{box-sizing:border-box;color:transparent;border:2px solid #6e5033;border-right-color:var(--gold);background:transparent;animation:rotate .85s linear infinite}
+#phaseList .failed b{color:var(--red);background:#5e302c}
+#progressCard[data-state=done] #stepValue{background:var(--green);transition:none}
+#progressCard[data-state=error] #stepValue{background:var(--red);transition:none}
+#jobNote{font-size:12.5px;color:#c3cbd4;line-height:1.5;border-top:1px solid #384049;padding-top:12px}
+#jobDone{align-self:flex-end;min-width:92px}
+@keyframes rotate{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#phaseList .now b{animation:none}#stepValue{transition:none}}
+@media(min-width:990px) and (max-width:1060px){
+ main{grid-template-columns:190px minmax(0,1.06fr) minmax(0,1fr);padding:0 18px;gap:12px}
+ .card{padding:16px}
+ #profileScroll{padding:12px 7px}
+ .item .load{padding:8px 5px;gap:7px}
+ .item .tag{font-size:11px}
+}
+@media(max-width:989px){
+ main{grid-template-columns:minmax(0,1.07fr) minmax(0,1fr)}
+ #drawerButton,#hideLibrary{display:flex}
+ #side{display:none;position:fixed;left:12px;top:12px;bottom:12px;width:260px;z-index:4;box-shadow:0 14px 50px #0008}
+ .drawer #side{display:flex}
+ .drawer #shade{display:block;position:fixed;inset:0;z-index:3;background:#050709ac}
+ #activeName{max-width:26vw}
+ #app header .end{gap:8px}
+}
+@media(max-width:850px){#drawerButton{font-size:12px;padding:0 8px}#helpBtn{width:34px;padding:0}#helpBtn span{display:none}#sample{max-width:165px}}
+@media(max-height:645px){
+ header{height:60px}footer{min-height:60px}
+ #edit .fields,#edit{gap:8px}
+ #profileNote{max-height:33px}
+ #edit .volts{padding:9px 13px}
+ #edit .volts .row{margin-top:3px}
+ #picks{margin-top:6px}
+ .sideTop{padding:12px 14px}
+ #profileScroll{padding:10px}
+ .item .load{min-height:33px;padding-top:5px;padding-bottom:5px}
+ #storeHint{padding:8px 12px}
+ #profileScroll hr{margin:9px auto}
+ #modeLine{margin-top:3px}
+ .setting small{font-size:11px}
+ #intro #art{max-height:160px}
+ #progressCard{gap:10px;padding:18px 22px}
+ #phaseList{gap:6px}
+}
+@media(min-height:720px){#edit .fields{gap:14px}}
+/* Profile exchange and device presets */
+#factory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#factory .item{margin:0;min-width:0}
+#factory .item .load{min-height:31px;padding:5px 7px}
+#factory .standard{background:#24282c;border-color:#ffffff08;border-radius:7px}
+#factory .standard .load{justify-content:center;gap:6px}
+#factory .standard .labelBox{flex:0 1 auto}
+#factory .standard:hover{background:#30353a}
+#factory .standard.current{background:#ffba5514;border-color:#92662b99}
+#factory .device,#factory h3{grid-column:1/-1}
+#factory h3{margin:13px 6px 2px}
+#transferTools{display:flex;gap:7px;padding:12px 12px 0;border-top:1px solid var(--line)}
+#transferTools button{flex:1;min-width:0;padding:0 4px;gap:5px;font-size:12px;height:31px}
+#transferTools .i{width:14px;height:14px}
+#storeHint{border-top:0;padding:8px 14px 11px}
+#profileNote.deviceCaution{color:#ffcc80}
+#manualWarning{display:flex;align-items:flex-start;gap:7px;padding:8px 10px;border:1px solid #614d30;background:#322a1e;color:#ffd38d;line-height:1.4;font-size:11.8px;border-radius:8px;margin-top:8px}
+#manualWarning .i{width:15px;height:15px;margin-top:1px}
+#edit.manual .fields{gap:9px}
+#edit.manual{gap:10px}
+#sharePanel{width:min(94%,578px);max-height:min(92vh,666px);gap:14px;overflow:hidden}
+#sharePanel .group{gap:8px}
+#sharePanel h2 .i{width:19px;height:19px;color:var(--gold)}
+#shareIntro,#shareMessage{color:#b7c1cc;font-size:12.5px;line-height:1.48}
+#shareIntro{margin-top:-6px}
+#shareTabs{align-self:flex-start}
+#shareTabs button{font-size:12px;min-width:114px}
+#sharePanel input[type=checkbox]{accent-color:var(--gold);margin:0;width:15px;height:15px;flex:none}
+#sharePanel input[type=checkbox]:focus-visible{outline-offset:3px}
+#shareTools{font-size:12px;gap:8px}
+#shareTools label{gap:7px;cursor:pointer}
+#shareCount{font:12px var(--mono);color:#b9c3ce}
+#shareRows{overflow-y:auto;min-height:75px;max-height:345px;scrollbar-width:thin;border-radius:10px;background:#15181b;border:1px solid #373d44}
+.exchangeRow{display:flex;gap:12px;align-items:flex-start;padding:12px;cursor:pointer;line-height:1.45}
+.exchangeRow+.exchangeRow{border-top:1px solid #31373c}
+.exchangeRow.chosen{background:#ffba5509}
+.exchangeRow.already{cursor:default;opacity:.75}
+.exchangeRow input[type=checkbox]{margin-top:3px!important}
+.exchangeRow .body{min-width:0;flex:1;overflow-wrap:anywhere}
+.exchangeRow .profileTitle{font-size:13.5px;font-weight:620}
+.exchangeRow .power{color:#ffca76;font:550 12.5px var(--mono);white-space:nowrap}
+.exchangeRow small{margin-top:4px;color:#bcc6d0}
+.exchangeRow .memo{color:#a2acb8;font-size:11.5px}
+.exchangeRow .row{gap:12px;align-items:baseline}
+.exchangeRow:hover{background:#ffffff08}
+#shareButtons{display:flex;justify-content:flex-end;gap:9px}
+#shareMessage{font-size:12px}
+@media(max-height:670px){
+ #edit.manual,#edit.manual .fields{gap:6px}
+ #edit.manual .volts{padding:8px 12px}
+ #manualWarning{margin-top:5px;padding:5px 8px;font-size:11.5px}
+ #sharePanel{padding:17px 20px;gap:11px}
+}
+@media(max-height:600px){
+ #edit.manual{padding-block:10px}
+ #edit.manual #modeLine{display:none}
+ #edit.manual .setting{min-height:34px}
+ #edit.manual #profileNote{margin-top:-2px;max-height:32px}
+ #sharePanel{max-height:96vh}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<symbol id="readIcon" viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 15.6-5L21 9m0-6v6h-6M21 13a9 9 0 0 1-15.6 5L3 15m0 6v-6h6"/></symbol>
+<symbol id="infoIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/></symbol>
+<symbol id="checkIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="alertIcon" viewBox="0 0 24 24"><path d="M10.4 4.2a1.9 1.9 0 0 1 3.2 0L22 18.5c.7 1.2-.1 2.5-1.6 2.5H3.6c-1.5 0-2.3-1.3-1.6-2.5ZM12 10v4m0 3v.3"/></symbol>
+<symbol id="radioIcon" viewBox="0 0 24 24"><path d="M2 8l17-5M4 8h16q2 0 2 2v8q0 2-2 2H4q-2 0-2-2v-8q0-2 2-2ZM6 12h4m-4 4h3"/><circle cx="16" cy="14" r="2.5"/></symbol>
+<symbol id="playIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4Z"/></symbol>
+<symbol id="arrowIcon" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+<symbol id="closeIcon" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+<symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+<symbol id="bookIcon" viewBox="0 0 24 24"><path d="M12 6c-3-2-7-2-10-1v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+<symbol id="stackIcon" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="plugIcon" viewBox="0 0 24 24"><path d="M9 3v5m6-5v5M5 8h14m-12 0v4a5 5 0 0 0 10 0V8m-5 9v4"/></symbol>
+<symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-5-7 5Z"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M4 8h5m5 0h6M4 16h8m5 0h3"/><circle cx="11.5" cy="8" r="2.5"/><circle cx="14.5" cy="16" r="2.5"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 0 1 5.2 1c0 2.2-2.6 2.2-2.6 4M12 17v.1"/></symbol>
+<symbol id="macIcon" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M2 19h20"/></symbol>
+<symbol id="dotsIcon" viewBox="0 0 24 24"><path stroke-width="3.2" d="M5 12h.2M12 12h.2M19 12h.2"/></symbol>
+<symbol id="importIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="exportIcon" viewBox="0 0 24 24"><path d="M12 15V3m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol>
+</defs></svg>
+<div id="app">
+<header>
+<div class="group brand">
+<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#ffba55"/><path fill="#261d14" d="M21 6 9.6 22h8.8l-2.2 12L30.5 17H22l2.1-11z"/></svg>
+<div><h1>PDC005 Studio</h1><small>USB-C cable configurator</small></div></div>
+<div class="end">
+<button id="drawerButton" aria-expanded="false"><svg class="i" aria-hidden="true"><use href="#stackIcon"/></svg>Profiles</button>
+<div class="stat" id="stat"><span class="dot"></span><span id="stateText">Checking USB</span></div>
+<select id="sample" aria-label="Sample charger" hidden><option>4.5–21 V · 5 A PPS</option><option>5–20 V · 3 A PPS</option><option>5–11 V · 3 A PPS</option><option>Blank cable</option></select>
+<button id="exitDemo" hidden>Exit demo</button>
+<button id="read" disabled title="Read saved settings and charger cache (⌘R)"><svg class="i"><use href="#readIcon"/></svg><span>Read cable</span></button>
+<button id="helpBtn" data-help="start" title="Power guide" aria-label="Power guide"><svg class="i" aria-hidden="true"><use href="#bookIcon"/></svg><span>Guide</span></button>
+<button id="details" class="icon" title="Details (⌘I)" aria-label="Details"><svg class="i"><use href="#infoIcon"/></svg></button></div>
+</header>
+<main>
+<div id="shade" aria-hidden="true"></div>
+<aside class="card" id="side" aria-label="Profiles">
+ <div class="row sideTop">
+  <div class="group"><svg class="i"><use href="#stackIcon"/></svg><h2>Profiles</h2></div>
+  <div class="group"><button class="smallIcon" id="createProfile" aria-label="New profile from editor" title="New profile from editor"><svg class="i"><use href="#plus"/></svg></button>
+  <button class="smallIcon" id="hideLibrary" aria-label="Close profiles"><svg class="i"><use href="#closeIcon"/></svg></button></div>
+ </div>
+ <div class="sideBody"><div id="profileScroll">
+ <h3 class="cap sideLabel">My profiles</h3>
+ <div id="emptyLibrary">Set the output and choose <strong>Save profile</strong> to keep a copy here.</div>
+ <div id="mine"></div><hr>
+ <h3 class="cap sideLabel">Fixed voltage</h3>
+ <div id="factory"></div>
+ </div></div>
+ <div id="transferTools">
+  <button id="importProfiles" disabled title="Import profiles from JSON"><svg class="i" aria-hidden="true"><use href="#importIcon"/></svg>Import</button>
+  <button id="exportProfiles" disabled title="Export selected profiles to JSON"><svg class="i" aria-hidden="true"><use href="#exportIcon"/></svg>Export</button>
+ </div>
+ <div id="storeHint"><svg class="i"><use href="#macIcon"/></svg><span id="storeInfo" role="status">On this Mac</span></div>
+</aside>
+<section class="card" id="edit">
+<div class="row" id="headEdit"><div><h2>Output settings</h2><span class="crop" id="activeName">New profile</span></div>
+<button id="savePreset" class="gold" title="Save the settings on this Mac"><svg class="i" aria-hidden="true"><use href="#bookmark"/></svg><span id="saveText">Save profile</span></button></div>
+<p id="profileNote" class="hint" hidden></p>
+<div class="fields">
+<div><div class="seg" role="group" aria-label="Voltage mode"><button id="custom">Custom voltage</button><button id="fixedMode">Fixed voltage</button></div>
+<div id="modeLine"><span id="modeHint"></span><button class="tip" title="About voltage modes" aria-label="About voltage modes" data-help="voltage"><svg class="i" aria-hidden="true"><use href="#question"/></svg></button></div></div>
+<div class="volts">
+<div class="row" style="margin-top:0"><label class="cap" for="voltage">Target voltage</label><span class="cap" id="draftTag"></span></div>
+<div class="row">
+<button id="stepDown" aria-label="Decrease voltage"><svg class="i"><use href="#minus"/></svg></button>
+<div class="unit"><input type="text" id="voltage" inputmode="decimal" value="5.00" spellcheck="false" autocomplete="off" aria-label="Target in volts"><b>V</b></div>
+<button id="stepUp" aria-label="Increase voltage"><svg class="i"><use href="#plus"/></svg></button></div>
+<div id="picks" role="group" aria-label="Standard voltage choices"></div>
+</div>
+<div id="currentGroup"><div class="row setting"><div><h3>Current request<button class="tip" title="About current requests" aria-label="About current requests" data-help="amps"><svg class="i" aria-hidden="true"><use href="#question"/></svg></button></h3><small id="autoHint">Let the cable negotiate</small><label id="ampRow" hidden><input type="text" inputmode="decimal" id="amps" aria-label="Requested amps" aria-describedby="manualWarning" value="3.00" autocomplete="off"><span>A</span></label></div>
+<div class="seg small" role="group" aria-label="Current type"><button id="auto">Auto</button><button id="manual">Set amps</button></div></div>
+<div id="manualWarning" role="status" hidden><svg class="i" aria-hidden="true"><use href="#alertIcon"/></svg><span>If the power bank can’t supply this current at the target voltage, output may <strong>fall back to 5 V</strong>.</span></div></div>
+<hr>
+<div class="row setting"><div><h3>E-Mark<button class="tip" title="About E-Mark" aria-label="About E-Mark" data-help="mark"><svg class="i" aria-hidden="true"><use href="#question"/></svg></button></h3><small id="emarkHint">Identifies the cable for higher current</small></div><button id="emark" role="switch" class="switch" aria-label="E-Mark"></button></div>
+<div class="row setting"><div><h3>Extended Power Range (EPR)<button class="tip" title="About EPR" aria-label="About EPR" data-help="epr"><svg class="i" aria-hidden="true"><use href="#question"/></svg></button></h3><small id="eprHint">Allows requests above 20 V</small></div><button id="epr" role="switch" class="switch" aria-label="Extended Power Range"></button></div>
+</div>
+</section>
+<div id="right">
+<section id="intro" class="card">
+<svg id="art" viewBox="0 0 330 215" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="body" x2="0" y2="1"><stop stop-color="#626973"/><stop offset=".06" stop-color="#454b54"/><stop offset=".27" stop-color="#292d32"/><stop offset=".7" stop-color="#1c2025"/><stop offset=".98" stop-color="#0d0f12"/><stop offset="1" stop-color="#45494f"/></linearGradient>
+<linearGradient id="metal" x2="0" y2="1"><stop stop-color="#7a8088"/><stop offset=".12" stop-color="#eaedf0"/><stop offset=".26" stop-color="#cdd2d6"/><stop offset=".68" stop-color="#999fa8"/><stop offset=".9" stop-color="#616974"/><stop offset="1" stop-color="#a3aab3"/></linearGradient>
+<pattern id="braid" patternUnits="userSpaceOnUse" width="7" height="12"><path d="m0 0 7 6-7 6" stroke="#717984" stroke-width="2" fill="none"/></pattern>
+<pattern id="dots" width="13" height="13" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".78" fill="#b6c5de" opacity=".25"/></pattern>
+<linearGradient id="fade"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".28" stop-color="#fff"/><stop offset=".75" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="edge"><rect width="330" height="215" fill="url(#fade)"/></mask>
+<path id="cord" d="M207 124C283 124 238 205 360 200"/>
+</defs>
+<g mask="url(#edge)">
+<rect width="330" height="215" fill="url(#dots)"/>
+<g transform="rotate(-21 161 105)">
+<use href="#cord" stroke="#0e1013" stroke-width="20" fill="none"/>
+<use href="#cord" stroke="#383d45" stroke-width="16" fill="none"/>
+<use href="#cord" stroke="url(#braid)" stroke-width="13" opacity=".8" fill="none"/>
+<g transform="translate(-12 19)">
+<rect x="63" y="88" width="50" height="34" rx="5" fill="url(#metal)" stroke="#121417"/>
+<rect x="64" y="90" width="1.8" height="29" rx="1" fill="#eff4ff" opacity=".6"/>
+<path d="M73 90v30m30-33v37" stroke="#5d6773" opacity=".6"/>
+<path d="M210 86h10l22 6q4 1 4 6v14q0 4-4 6l-22 6h-10Z" fill="url(#body)" stroke="#111317"/>
+<path d="M225 90v30m6-28v26m6-25v24" stroke="#090b0e" stroke-width="2" opacity=".7"/>
+<rect x="99" y="75" width="122" height="60" rx="13" fill="#0b0d10" stroke="#141619" stroke-width="2"/>
+<rect x="100" y="74" width="120" height="59" rx="13" fill="url(#body)" stroke="#6a737b" stroke-width=".7"/>
+<rect x="104" y="79" width="3" height="49" rx="1.5" fill="#f1ac4f"/>
+<rect x="116" y="85" width="90" height="37" rx="8" fill="#080b0d" stroke="#545b62"/>
+<text x="161" y="110" text-anchor="middle" font-family="Menlo,monospace" letter-spacing="1" font-size="18" fill="#ffbf60">USB PD</text>
+<path d="M123 86h48l-18 35h-31q-5 0-5-6V92q0-6 6-6Z" fill="#ffffff" opacity=".05"/>
+</g></g></g></svg>
+<h2 id="prompt">Connect a cable</h2>
+<p id="guide">Plug one PDC005 directly into your Mac. Leave the barrel plug disconnected.</p>
+<button id="demo" class="line"><svg class="i"><use href="#playIcon"/></svg>Try demo</button>
+</section>
+<section id="saved" class="card" hidden>
+<div class="row"><h2 id="savedTitle">Saved on cable</h2><span class="badge" id="badge"></span></div>
+<div class="row" id="savedMain"><span id="savedVolts"></span><div id="savedOther"><div id="savedMode"></div><div id="savedFlags"></div></div></div>
+</section>
+<section id="cachePanel" class="card" hidden>
+<div><h2 id="cacheTitle">Charger history<button class="tip" title="About charger history" aria-label="About charger history" data-help="history"><svg class="i" aria-hidden="true"><use href="#question"/></svg></button></h2><small id="cacheHint">Last cached profiles · Source unknown</small></div>
+<div id="pps">
+<div class="row"><span class="withHelp"><span id="ppsText"></span><button class="tip" title="About PPS and AVS" aria-label="About PPS and AVS" data-help="pps"><svg class="i" aria-hidden="true"><use href="#question"/></svg></button></span><span id="ppsUnit"></span></div>
+<div class="scale"><span id="range"></span><span id="pin"></span></div>
+<div class="row scaleLabels"><span>0 V</span><span>7</span><span>14</span><span>21</span><span>28 V</span></div>
+</div>
+<div id="fixedSection"><div class="cap">Fixed voltages</div><div id="fixed"></div></div>
+<div id="verdict"><svg class="i"><use href="#infoIcon"/></svg><div><h3 id="verdictTitle"></h3><p id="explain"></p></div></div>
+</section></div>
+</main>
+<footer>
+<div id="note" role="status"><svg class="i"><use href="#infoIcon"/></svg><span id="noteText"></span></div>
+<div class="end"><button id="reset" class="ghost">Revert edits</button><button id="previewWrite" class="line" hidden><svg class="i" aria-hidden="true"><use href="#playIcon"/></svg>Preview write</button><button id="write" class="primary" disabled>Review write<svg class="i"><use href="#arrowIcon"/></svg></button></div>
+</footer></div>
+<div id="overlay" hidden>
+<div class="card panel" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+<div class="row"><h2 id="dialogTitle">Cable details</h2><button id="close" class="icon" aria-label="Close"><svg class="i"><use href="#closeIcon"/></svg></button></div>
+<pre id="report" tabindex="0"></pre>
+<div class="row group"><span id="copyMessage" class="hint" role="status"></span><button id="previous" hidden>Load previous profile</button><button id="copy" class="primary">Copy report</button></div>
+</div>
+</div>
+<div id="editorSheet" class="cover" hidden>
+ <section class="card panel" id="formPanel" role="dialog" aria-modal="true" aria-labelledby="formTitle">
+  <div class="row"><h2 id="formTitle">Save profile</h2><button class="icon" id="formClose" aria-label="Cancel"><svg class="i"><use href="#closeIcon"/></svg></button></div>
+  <p class="introText" id="formIntro">Reuse these settings on this Mac. The cable stays unchanged.</p>
+  <div id="profileSummary"></div>
+  <label id="nameLabel">Profile name<input id="profileName" type="text" maxlength="52" spellcheck="false" autocomplete="off" placeholder="e.g. Desk lamp"></label>
+  <label id="noteLabel">Note <span class="hint" style="display:inline">(optional)</span><input id="memo" type="text" maxlength="140" autocomplete="off" placeholder="e.g. Check polarity before connecting"></label>
+  <div id="formMessage" class="hint" role="status"></div>
+  <div id="formActionRow"><button class="ghost bad" id="remove">Delete…</button><button id="makeCopy">Save a copy…</button><button id="cancelForm">Cancel</button><button class="primary" id="storeProfile">Save profile</button></div>
+ </section>
+</div>
+<input id="browserImport" type="file" accept=".json,application/json" hidden>
+<div id="shareSheet" class="cover" hidden>
+ <section class="card panel" id="sharePanel" role="dialog" aria-modal="true" aria-labelledby="shareTitle" aria-describedby="shareIntro">
+  <div class="row"><h2 class="group"><svg class="i" aria-hidden="true"><use id="shareIcon" href="#importIcon"/></svg><span id="shareTitle"></span></h2><button class="icon" id="shareClose" aria-label="Close"><svg class="i"><use href="#closeIcon"/></svg></button></div>
+  <p id="shareIntro"></p>
+  <div id="shareTabs" class="seg" role="group" aria-label="Export from"><button id="sharePersonal">My profiles</button><button id="shareBuiltins">Built-in</button></div>
+  <div class="row" id="shareTools">
+   <label class="group"><input type="checkbox" id="shareAll">Select all</label>
+   <label class="group" id="notesOption"><input type="checkbox" id="shareNotes">Include notes</label>
+   <span id="shareCount"></span>
+  </div>
+  <div id="shareRows" role="group" aria-label="Profile selection"></div>
+  <p id="shareMessage" role="status"></p>
+  <div id="shareButtons"><button id="shareCancel">Cancel</button><button id="shareConfirm" class="primary"></button></div>
+ </section>
+</div>
+<div id="helpSheet" class="cover" hidden>
+ <section class="card panel" id="helpPanel" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div class="row"><h2 class="group" id="helpTitle"><svg class="i"><use href="#bookIcon"/></svg>Power guide</h2><button class="icon" id="helpClose" aria-label="Close guide"><svg class="i"><use href="#closeIcon"/></svg></button></div>
+  <div id="guideBody">
+   <nav id="guideNav" aria-label="Guide topics"></nav>
+   <article id="guidance" tabindex="0" aria-live="polite"></article>
+  </div>
+ </section>
+</div>
+<div id="job" class="cover" hidden>
+ <section class="card panel" id="progressCard" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="jobTitle">
+  <div class="row"><div><span class="cap" id="stepTopic">Cable programming</span><h2 id="jobTitle" aria-live="polite">Writing settings</h2></div><span id="stepNumber"></span></div>
+  <div id="stepTrack" role="progressbar" aria-label="Cable write progress" aria-valuemin="0" aria-valuemax="7"><div id="stepValue"></div></div>
+  <div id="writeSummary"></div>
+  <ol id="phaseList"></ol>
+  <p id="jobNote" role="status"></p>
+  <button id="jobDone" class="primary" hidden>Done</button>
+ </section>
+</div>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id);
+const txt=(id,s)=>$(id).textContent=s;
+const hide=(id,b)=>$(id).hidden=!!b;
+const pressed=(id,b)=>$(id).setAttribute('aria-pressed',String(!!b));
+const checked=(id,b)=>$(id).setAttribute('aria-checked',String(!!b));
+const usb=window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.cable;
+const preset={mv:5000,ma:0,fixed:false,manual:false,emark:false,epr:false};
+const steps=[5000,9000,12000,15000,20000,28000];
+const samples=[
+ '0881912c 0002d12c 0003c12c 0004b12c 000641f4 c1a42d64',
+ '0a01912c 0002d12c 0003c12c 0004b12c 0006412c c190323c',
+ '0a01912c 0002d12c 0003c0fa c0dc323c',''
+];
+let state=-1,demo=false,uncertain='',lock='',error='',snap=null,base=preset,profiles=[],focusBefore=null;
+let fixed=false,manual=false,emark=true,epr=false;
+const decimal=n=>(n/1000).toFixed(2);
+const compact=n=>String(n/1000);
+const hex=n=>n.toString(16).padStart(2,'0');
+const spaces=s=>(s.match(/../g)||[]).join(' ');
+const bytes=h=>Uint8Array.from((h.match(/../g)||[]).map(v=>parseInt(v,16)));
+const flags=p=>'E-Mark '+(p.emark?'on':'off')+' · EPR '+(p.epr?'on':'off');
+const mode=p=>(p.fixed?'Fixed':'Custom')+' · '+(p.ma?decimal(p.ma)+' A':'Auto current');
+const summary=p=>decimal(p.mv)+' V · '+mode(p)+' · '+flags(p);
+function parseConfig(h){
+ const b=bytes(h);
+ return {fixed:!!(b[0]&2),manual:!!(b[0]&1),emark:!!b[1],epr:!!b[2],mv:b[3]+256*b[4],ma:b[5]+256*b[6]};
+}
+function unpack(raw,isEpr){
+ let kind='Other',lo=0,hi=0,ma=0,extra='';
+ if((raw>>>30)===0){kind='Fixed';lo=hi=((raw>>>10)&1023)*50;ma=(raw&1023)*10;}
+ else if(raw>>>28===12){kind='PPS';lo=((raw>>>8)&255)*100;hi=((raw>>>17)&255)*100;ma=(raw&127)*50;extra=raw&0x8000000?' · power limited':'';}
+ else if(raw>>>28===13){kind='EPR AVS';lo=((raw>>>8)&255)*100;hi=((raw>>>17)&511)*100;extra=' · '+(raw&255)+' W';}
+ else if(raw>>>28===14){kind='SPR AVS';lo=9000;hi=20000;extra=' · '+decimal(((raw>>>10)&1023)*10)+' / '+decimal((raw&1023)*10)+' A';}
+ else if(raw>>>30===1 || raw>>>30===2){
+   lo=((raw>>>10)&1023)*50;hi=((raw>>>20)&1023)*50;
+   if(raw>>>30===1){kind='Battery';extra=' · '+(raw&1023)/4+' W';}
+   else{kind='Variable';ma=(raw&1023)*10;}
+ }
+ const span=lo===hi?compact(lo):compact(lo)+'–'+compact(hi);
+ const label=(isEpr?'EPR':'SPR')+'  '+raw.toString(16).padStart(8,'0')+'   '+kind+(lo?'  '+span+' V':'')+(ma?' · '+decimal(ma)+' A':'')+extra;
+ return {kind,lo,hi,ma,isEpr,extra,label,span};
+}
+function decodeCache(s){
+ if(!s.cacheOK) return [];
+ const b=bytes(s.cache),data=new DataView(b.buffer),list=[];
+ for(let i=0;i<b[48];i++)list.push(unpack(data.getUint32(4+4*i,true),false));
+ for(let i=0;i<b[49];i++)list.push(unpack(data.getUint32(32+4*i,true),true));
+ return list;
+}
+function sampleRecord(i){
+ const raw=new Uint8Array(51), data=new DataView(raw.buffer);
+ if(samples[i]){
+  data.setUint32(0,0x12345678,true);
+  const values=samples[i].split(' ');
+  values.forEach((h,k)=>data.setUint32(4+4*k,parseInt(h,16),true));
+  raw[48]=values.length;
+  raw[50]=(raw.reduce((s,n)=>s+n,165)&255);
+ }else raw.fill(255);
+ return {status:i===3?1:2,config:i===3?'ff'.repeat(12):'000100803e00000000000064',cache:Array.from(raw,hex).join(''),cacheOK:i!==3,verified:0,previous:''};
+}
+function millivalue(id){
+ const s=$(id).value.trim().replace(',','.');
+ if(!/^(?:\d{1,2}(?:\.\d{0,3})?|\.\d{1,3})$/.test(s))return NaN;
+ const parts=s.split('.');
+ return Number(parts[0])*1000+Number((parts[1]||'').padEnd(3,'0'));
+}
+function draft(){
+ return {fixed,manual,emark,epr,mv:millivalue('voltage'),ma:manual?millivalue('amps'):0};
+}
+function issue(p){
+ if(!(p.mv>=5000 && p.mv<=28000))return 'Enter a target between 5.00 and 28.00 V.';
+ if(p.fixed&&!steps.includes(p.mv))return 'Choose one of the six fixed voltages below the display.';
+ if(p.mv>20000 && p.mv%100)return 'Above 20 V, use 0.10 V steps.';
+ if(p.mv%20)return 'Use 0.02 V steps for custom voltage.';
+ if(p.manual&&(!(p.ma>=50&&p.ma<=5000)||p.ma%50))return 'Enter 0.05–5.00 A in steps of 0.05 A.';
+ if(p.mv>20000&&!p.epr)return 'Enable EPR and E-Mark for targets above 20 V.';
+ if((p.ma>3000||p.epr)&&!p.emark)return 'Enable E-Mark for EPR or requests above 3 A.';
+ return '';
+}
+function load(p){
+ ({fixed,manual,emark,epr}=p);
+ $('voltage').value=decimal(p.mv);$('amps').value=decimal(p.ma||3000);
+ paint();
+}
+function isChanged(p){
+ return snap && (snap.status===1 || Object.keys(base).some(k=>base[k]!==p[k]));
+}
+function available(){return !lock&&(!snap||snap.status!==0);}
+function deviceLimit(p){return !!(selected&&selected.maxMv&&p.mv>selected.maxMv);}
+function canWrite(p){return !!(usb && !demo && state===1 && snap && available() && !issue(p) && !deviceLimit(p) && isChanged(p) && (snap.status===2 || selected || !same(p,base)));}
+function step(p,dir){
+ if(!Number.isFinite(p.mv))return null;
+ if(fixed)return (dir>0?steps:steps.slice().reverse()).find(q=>dir>0?q>p.mv:q<p.mv);
+ if(p.mv<5000||p.mv>28000||p.mv%20||(p.mv>20000&&p.mv%100))return null;
+ return p.mv+dir*((p.mv>20000||(dir>0&&p.mv===20000))?100:20);
+}
+function setVoltage(n){$('voltage').value=decimal(n);paint();}
+function chooseStep(dir){
+ const n=step(draft(),dir);
+ if(n>=5000&&n<=28000)setVoltage(n);
+}
+function reportNote(message,tone='',icon='infoIcon'){
+ txt('noteText',message);$('note').className=tone;
+ $('note').querySelector('use').setAttribute('href','#'+icon);
+}
+function verdict(message,text,tone){
+ txt('verdictTitle',message);txt('explain',text);$('verdict').className=tone;
+ $('verdict').querySelector('use').setAttribute('href','#'+(tone==='good'?'checkIcon':tone==='warn'?'alertIcon':'infoIcon'));
+}
+function cacheView(p,problem){
+ const usable=profiles.filter(v=>v.lo>0&&v.hi>=v.lo&&v.ma>0);
+ const presets=usable.filter(v=>v.kind==='Fixed'),ranges=usable.filter(v=>v.kind==='PPS');
+ const fits=v=>p.mv>=v.lo&&p.mv<=v.hi&&(!v.isEpr||p.epr);
+ const byAmps=(a,b)=>b.ma-a.ma;
+ const range=ranges.filter(fits).sort(byAmps)[0]||ranges[0];
+ hide('pps',!range);
+ if(range){
+  txt('ppsText','PPS  '+range.span+' V');txt('ppsUnit',decimal(range.ma)+' A');
+  $('range').style.left=Math.min(100,range.lo/280)+'%';
+  $('range').style.width=Math.max(0,Math.min(28000,range.hi)-range.lo)/280+'%';
+  hide('pin',!(p.mv>=5000&&p.mv<=28000));
+  $('pin').style.left=p.mv/280+'%';
+ }
+ hide('fixedSection',!presets.length);
+ const items=$('fixed');
+ items.replaceChildren();
+ presets.forEach(v=>{
+  const el=document.createElement('div'),a=document.createElement('small');
+  el.textContent=compact(v.lo)+' V';a.textContent=compact(v.ma)+' A';el.append(a);items.append(el);
+  if(fits(v))el.className='good';
+ });
+ const empty=/^(?:ff)+$|^(?:00)+$/i.test(snap.cache);
+ txt('cacheHint',demo?(samples[$('sample').selectedIndex]?'Sample data · '+$('sample').selectedOptions[0].text:'Sample data · No charger recorded'):
+   (snap.cacheOK?'Last cached profiles · Source unknown':'No verified charger profiles'));
+ if(!snap.cacheOK||!profiles.length)return verdict(empty||snap.cacheOK?'No charger history':'Cache could not be verified',
+    'Connect the cable to a power bank with the barrel end free. Reconnect it to the Mac and read again.','');
+ if(!snap.status)return verdict('Unknown settings','The charger history is available. Review the raw cable record in Details.','warn');
+ if(problem)return verdict('Check the draft profile',problem,'warn');
+ const match=presets.filter(fits).sort(byAmps)[0];
+ const best=(!p.fixed&&p.mv<=20000&&range&&fits(range)&&(!match||range.ma>=match.ma))?range:match;
+ if(!best){
+  const avs=profiles.some(v=>v.kind.includes('AVS')&&fits(v));
+  if(avs&&!p.fixed)return verdict('AVS range in cache','See Details for the advertised limits. Negotiation is unverified.','');
+  return verdict('No '+compact(p.mv)+' V '+(p.fixed?'fixed ':'')+'match','The cable may fall back to 5 V. Check the output before use.','warn');
+ }
+ const limit=(!p.emark&&best.ma>3000)?3000:best.ma;
+ if(p.ma>limit)return verdict('Request exceeds cached '+best.kind+' profile',decimal(p.ma)+' A requested · '+compact(limit)+' A advertised. Output may fall back to 5 V.','warn');
+ if(best.extra)return verdict('Voltage fits · Power limited','The source may reduce current at this voltage. Check its power rating.','warn');
+ const maxA=Math.min(limit,p.ma||limit),watts=Math.round(p.mv*maxA/100000)/10;
+ return verdict(compact(p.mv)+' V fits the '+best.kind+' profile',compact(maxA)+(p.ma?' A requested':' A max')+' · Up to '+watts+' W calculated. Verify output.','good');
+}
+function savedView(){
+ $('saved').classList.toggle('verified',!!snap.verified && !lock);
+ const ok=snap.status===2,blank=snap.status===1;
+ txt('savedTitle',demo?'Sample settings':'Saved on cable');
+ txt('badge',lock==='write'?'Verifying…':snap.verified?'Write verified':ok?'Checksum OK':blank?'Blank':'Read only');
+ $('badge').className='badge '+(lock==='write'?'warn':ok?'good':blank?'warn':'bad');
+ txt('savedVolts',ok?decimal(base.mv)+' V':'—');
+ txt('savedMode',ok?mode(base):blank?'No saved profile':'Unrecognized settings');
+ txt('savedFlags',ok?flags(base):blank?'Choose a profile or edit settings':'Writing is disabled');
+}
+function paint(){
+ if(lock==='test')closeDetails();
+ displayEditor();
+ const p=draft(),edit=!!available(),bad=issue(p),changed=isChanged(p);
+ const stateLabels=['Disconnected','Cable detected','Multiple cables','USB mismatch'];
+ txt('stateText',lock==='test'?'Testing…':demo?'Demo':lock==='write'?'Writing…':lock==='read'?'Reading…':snap?'PDC005 · v1.1':stateLabels[state]||'Checking USB');
+ $('stat').className='stat '+(demo?'warn':state===1?'good':state>1?'bad':'');
+ hide('sample',!demo);hide('exitDemo',!demo||!usb);hide('read',demo);
+ $('read').disabled=!!lock||state!==1;
+ $('read').className=state===1&&!snap?'primary':'';
+ $('demo').disabled=$('details').disabled=$('sample').disabled=$('exitDemo').disabled=!!lock;
+ $('edit').className=manual?'card manual':'card';
+ for(const el of $('edit').querySelectorAll('.fields button,.fields input'))el.disabled=el.dataset.help?!!lock:!edit;
+ for(const el of $('right').querySelectorAll('button.tip'))el.disabled=!!lock;
+ hide('previewWrite',!demo);hide('write',demo);
+ $('previewWrite').disabled=!!lock||!!bad||deviceLimit(p);
+ $('voltage').readOnly=fixed;
+ pressed('custom',!fixed);pressed('fixedMode',fixed);
+ pressed('auto',!manual);pressed('manual',manual);
+ checked('emark',emark);checked('epr',epr);
+ hide('ampRow',!manual);hide('autoHint',manual);hide('manualWarning',!manual);
+ txt('draftTag',bad?'Check value':!snap?'Draft':!snap.status?'Locked':changed?'Draft':'Saved');
+ $('draftTag').className='cap '+(edit&&bad?'bad':edit&&changed?'warn':'');
+ for(const el of $('picks').children)pressed(el.id,p.mv===Number(el.dataset.mv));
+ const prev=step(p,-1),next=step(p,1);
+ $('stepDown').disabled=!edit||!(prev>=5000&&prev<=28000);
+ $('stepUp').disabled=!edit||!(next>=5000&&next<=28000);
+ $('reset').disabled=!edit||(!selected&&same(base,p));
+ $('write').disabled=!canWrite(p);
+ hide('intro',snap);hide('cachePanel',!snap);hide('saved',!snap);
+ if(!snap){
+  const title=['Connect a cable','Ready to read','Connect only one cable','Unrecognized USB device'][state];
+  txt('prompt',lock==='read'?'Reading settings…':title||'Checking USB…');
+  txt('guide',[
+   'Plug one PDC005 directly into your Mac. Leave the barrel plug disconnected.',
+   'Leave the barrel plug disconnected. Click Read cable to inspect the saved profile and charger history.',
+   'Disconnect the extra PDC005 cables. The app can only read one cable at a time.',
+   'The device does not match the expected WITRN PDC005.DFU USB identity. No commands were sent.'
+  ][state]||'Looking for a WITRN PDC005.');
+ }else{savedView();cacheView(p,bad);}
+ if(lock==='preview')return reportNote('Demonstrating the write steps. No USB commands will be sent.');
+ if(lock==='test')return reportNote('Testing the confirmation button. No USB commands will be sent.');
+ if(lock==='file'||lock==='saving')return reportNote(lock==='file'?'Working with a profile file. The cable stays unchanged.':'Saving profiles on this Mac…');
+ if(lock)return reportNote(lock==='write'?'Programming and verifying. Keep the cable connected.':lock==='review'?'Confirm the profile in the review window.':'Reading saved settings and charger history…','warn');
+ if(!demo&&(uncertain||error))return reportNote(uncertain||error,'bad','alertIcon');
+ if(snap&&!snap.status)return reportNote('Unsupported record. Inspect the raw bytes in Details. Writing is blocked.','bad','alertIcon');
+ if(bad)return reportNote(bad,'bad','alertIcon');
+ if(deviceLimit(p))return reportNote('Voltage exceeds the selected QMX build. Select the correct profile before writing.','bad','alertIcon');
+ if(demo)return reportNote('Demo · These charger profiles are samples. Preview write shows the steps without using USB.','warn');
+ if(!snap)return reportNote(state===1?'Read the cable first. Reading replaces the draft with its saved settings.':'Edit and save profiles offline. Connect one PDC005 v1.1 to read or write.');
+ if(!changed)return reportNote(snap.verified?'Write verified. Two readbacks matched. Check voltage and polarity with a meter.':'Settings match the cable. Actual output depends on the power source.','good','checkIcon');
+ if(snap.status===1&&!selected&&same(base,p))return reportNote('Blank cable. Choose a profile or edit the output before writing.');
+ if(p.mv>20000)return reportNote('Extended range. Verify that every device and connector supports this voltage.','warn','alertIcon');
+ if(p.ma)return reportNote('A current request cannot protect equipment from overcurrent.','warn','alertIcon');
+ reportNote('Keep the barrel plug disconnected. Review changes before writing.','warn');
+}
+function report(){
+ const lines=['PDC005 Studio 1.2.0  ·  '+(demo?'OFFLINE DEMO':'USB inspector')];
+ if(snap){
+  lines.push((demo?'Sample  ':'Read at  ')+snap.when, 'WITRN PDC005.DFU  ·  0716:5105  ·  v1.1','',
+   'SETTINGS  ·  0x0800EC00',
+   snap.status===2?summary(base):snap.status===1?'Blank record, no saved profile.':'Unrecognized or invalid record.',
+   spaces(snap.config));
+  if(!demo)lines.push('READ_BLOCK and READ_MEM matched.'+(snap.verified?' Write verified.':''));
+  if(snap.previous)lines.push('','PREVIOUS PROFILE',summary(parseConfig(snap.previous)),spaces(snap.previous));
+  if(snap.status)lines.push('','EDITOR',issue(draft())||summary(draft()));
+  lines.push('','CHARGER CACHE  ·  0x0800E800',snap.cacheOK?'Checksum OK · Historical capabilities only':'No verified profiles');
+  profiles.forEach(v=>lines.push(v.label));
+  lines.push(...snap.cache.match(/.{1,32}/g).map(spaces));
+ }else{
+  lines.push('','Supported device   WITRN PDC005.DFU  ·  v1.1','USB identity       0716:5105  ·  HID 64/64', 'Status             '+$('stateText').textContent);
+  if(uncertain||error)lines.push('',uncertain||error);
+  lines.push('','1. Leave the DC plug disconnected.',
+   '2. Connect one cable directly to the Mac via USB-C.',
+   '3. Click Read cable (⌘R). Close other cable utilities first.');
+ }
+ lines.push('','OUTPUT CHECKS','The cable may supply 5 V if negotiation fails. There is no 0 V cutoff in this editor. Verify voltage and polarity with a meter before connecting the load.',
+   '','Custom uses 0.02 V steps up to 20 V and 0.10 V above. Fixed uses the standard choices. Auto leaves current unspecified. A current request is not a hardware limit.',
+   '','Check the receiving device’s DC rating, polarity and connector before use.');
+ return lines.join('\n');
+}
+function showDetails(){
+ if(lock||showing())return;
+ drawer(false);
+ focusBefore=document.activeElement;
+ txt('report',report());txt('copyMessage','');
+ hide('previous',!(snap&&snap.previous&&snap.status&&!demo));
+ hide('overlay',false);$('app').setAttribute('aria-hidden','true');$('report').scrollTop=0;$('close').focus();
+}
+function closeDetails(){
+ if($('overlay').hidden)return;
+ hide('overlay',true);$('app').removeAttribute('aria-hidden');
+ if(focusBefore&&focusBefore.focus)focusBefore.focus();
+}
+function accept(s){
+ closeDetails();snap=s;lock='';error='';
+ if(!s.verified||!selected||!same(selected.p,parseConfig(s.config)))selected=null;
+ snap.when=demo?$('sample').selectedOptions[0].text:new Date().toISOString();
+ base=snap.status===2?parseConfig(snap.config):preset;
+ profiles=decodeCache(s);
+ load(base);
+}
+function askRead(){
+ if(!usb||lock||demo||state!==1||showing()||$('app').classList.contains('drawer'))return;
+ lock='read';paint();usb.postMessage('read');
+}
+function beginDemo(){
+ if(lock)return;
+ if(usb)usb.postMessage('demo');else window.studio({kind:'demo'});
+}
+function review(){
+ const p=draft();
+ if(!canWrite(p)||showing()||$('app').classList.contains('drawer'))return;
+ const cmd=['review',snap.generation,Number(manual)+2*Number(fixed),Number(emark),Number(epr),p.mv,p.ma].join('/');
+ lock='review';paint();usb.postMessage(cmd);
+}
+window.studio=e=>{
+ switch(e.kind){
+  case 'book':receiveBook(e);break;
+  case 'requestImport':beginImport();break;
+  case 'requestExport':beginExport();break;
+  case 'transfer':transferResult(e);break;
+  case 'presence':{
+   // An offline draft stays editable across a plug-in. A real read always
+   // replaces it. Never retain a previous cable's snapshot or write token.
+   const offline=!demo&&!snap&&state>=0;
+   closeDetails();demo=false;state=e.state;snap=null;profiles=[];
+   if(!pending&&!fileAction)lock='';
+   error='';base=preset;
+   if(offline)paint();else{selected=null;load(base);}
+   break;
+  }
+  case 'demo':
+   demo=true;state=0;$('sample').selectedIndex=0;accept(sampleRecord(0));break;
+  case 'requestRead':askRead();break;
+  case 'details':showDetails();break;
+  case 'busy':lock=e.writing?'write':'read';if(e.writing)startJob(false);paint();break;
+  case 'progress':if(!demo&&lock==='write')progress(e.step);break;
+  case 'read':if(!demo){uncertain='';accept(e);if(jobActive)finishJob(!!e.verified,'Unable to verify the write.',true);}break;
+  case 'error':
+   if(jobActive)finishJob(false,e.message,e.risk);closeDetails();selected=null;lock='';snap=null;profiles=[];base=preset;
+   error=e.message;if(e.risk)uncertain='Write uncertain. Keep equipment disconnected. '+error;load(base);break;
+  case 'cancel':
+   lock='';paint();reportNote('Write canceled. No settings were written. Your edits are still here.','warn');break;
+  case 'testStart':lock='test';paint();break;
+  case 'testPassed':
+  case 'testCancelled':
+   lock='';paint();
+   if(!uncertain&&!error){
+    if(e.kind==='testPassed')reportNote('Confirmation test passed. No USB commands sent.','good','checkIcon');
+    else reportNote('Confirmation test canceled. No USB commands sent.','warn');
+   }
+   break;
+  case 'copied':txt('copyMessage','Copied');break;
+  case 'copyError':txt('copyMessage','Select the text to copy.');break;
+ }
+};
+for(const n of steps){
+ const el=document.createElement('button');
+ el.id='mv'+n;el.dataset.mv=String(n);el.textContent=compact(n)+' V';
+ el.onclick=()=>setVoltage(n);$('picks').append(el);
+}
+$('demo').onclick=beginDemo;$('read').onclick=askRead;$('write').onclick=review;
+$('sample').onchange=()=>{if(demo)accept(sampleRecord($('sample').selectedIndex));};
+$('exitDemo').onclick=()=>{if(usb&&demo)usb.postMessage('exitDemo');};
+$('details').onclick=showDetails;$('close').onclick=closeDetails;
+$('overlay').onclick=e=>{if(e.target===$('overlay'))closeDetails();};
+$('copy').onclick=async()=>{
+ const data=$('report').textContent;
+ if(usb)usb.postMessage('copy/'+data);
+ else{try{await navigator.clipboard.writeText(data);txt('copyMessage','Copied');}catch(e){txt('copyMessage','Select the text to copy.');}}
+};
+$('previous').onclick=()=>{if(snap&&snap.previous&&!demo&&available()){closeDetails();selected=null;load(parseConfig(snap.previous));}};
+$('reset').onclick=()=>{selected=null;load(base);};
+$('custom').onclick=()=>{fixed=false;paint();};
+$('fixedMode').onclick=()=>{fixed=true;paint();};
+$('auto').onclick=()=>{manual=false;paint();};
+$('manual').onclick=()=>{manual=true;paint();$('amps').focus();$('amps').select();};
+$('emark').onclick=()=>{emark=!emark;paint();};
+$('epr').onclick=()=>{epr=!epr;paint();};
+$('stepUp').onclick=()=>chooseStep(1);$('stepDown').onclick=()=>chooseStep(-1);
+for(const id of ['voltage','amps']){
+ const input=$(id);
+ input.oninput=paint;
+ input.onblur=()=>{
+  const n=millivalue(id);
+  if(Number.isFinite(n)&&n%10===0)input.value=decimal(n);
+ };
+ input.onkeydown=e=>{
+  if(e.key==='Enter')input.blur();
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+   e.preventDefault();const dir=e.key==='ArrowUp'?1:-1;
+   if(id==='voltage')chooseStep(dir);
+   else{
+    const n=millivalue(id)+50*dir;
+    if(n>=50&&n<=5000&&n%50===0){input.value=decimal(n);paint();}
+   }
+  }
+ };
+}
+const factory=steps.map(mv=>({name:compact(mv)+' V fixed',icon:'plugIcon',note:'',
+ p:{...preset,fixed:true,mv,emark:mv>20000,epr:mv>20000}}));
+factory.push({name:'QMX 9 V',icon:'radioIcon',maxMv:9000,
+ note:'For the 9 V QMX build. Verify 9 V and a center-positive 2.1 mm plug. Never use 12 V on this build.',
+ p:{...preset,mv:9000}});
+factory.push({name:'QMX 12 V',icon:'radioIcon',maxMv:12000,
+ note:'12 V can damage a 9 V QMX. Confirm the 12 V build and a center-positive 2.1 mm plug. Check for 12 V maximum.',
+ p:{...preset,mv:12000}});
+factory.push({name:'Xiegu X6200',icon:'radioIcon',note:'Use a supply rated for at least 3.5 A at 13.8 V. Verify polarity and voltage before use.',
+ p:{...preset,mv:13800,emark:true}});
+let mine=[],selected=null,pending=null,bookReady=false,editing=null,modalFocus=null;
+let invalidStore=false,selectionBeforeDrawer=null;
+const fields=['mv','ma','fixed','manual','emark','epr'];
+const same=(p,q)=>!!p&&!!q&&fields.every(k=>p[k]===q[k]);
+const folded=s=>s.trim().normalize('NFC').toLowerCase();
+const safeText=s=>typeof s==='string'&&!/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(s);
+const sheetIds=['overlay','editorSheet','helpSheet','shareSheet','job'];
+function showing(){return sheetIds.find(id=>!$(id).hidden);}
+function openSheet(id,focus){
+ modalFocus=document.activeElement;hide(id,false);$(focus).focus();$('app').setAttribute('aria-hidden','true');
+}
+function closeSheet(id){
+ if($(id).hidden)return;
+ hide(id,true);$('app').removeAttribute('aria-hidden');
+ if(modalFocus&&modalFocus.isConnected&&modalFocus.focus)modalFocus.focus();modalFocus=null;
+}
+function drawer(visible){
+ if(visible&&window.innerWidth>=990)return;
+ $('app').classList.toggle('drawer',visible);
+ $('drawerButton').setAttribute('aria-expanded',String(visible));
+ if(visible){selectionBeforeDrawer=document.activeElement;$('hideLibrary').focus();}
+ else if(selectionBeforeDrawer){selectionBeforeDrawer.focus();selectionBeforeDrawer=null;}
+}
+function icon(id){
+ const el=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ el.setAttribute('class','i');el.setAttribute('aria-hidden','true');
+ const use=document.createElementNS(el.namespaceURI,'use');use.setAttribute('href','#'+id);el.append(use);
+ return el;
+}
+function elem(kind,style,str){
+ const el=document.createElement(kind);el.className=style;
+ if(str!==undefined)el.textContent=str;
+ return el;
+}
+function pick(item){
+ if(lock||showing())return;
+ drawer(false);selected=item;load(item.p);
+}
+function rowFor(item,personal){
+ const row=elem('div','item'),button=elem('button','load'),label=elem('span','labelBox');
+ label.append(elem('span','profileName',personal||!item.p.fixed?item.name:compact(item.p.mv)+' V'));
+ button.append(icon(personal?'bookmark':item.icon),label);
+ if(personal)label.append(elem('span','meta',compact(item.p.mv)+' V · '+(item.p.fixed?'Fixed':'Custom')+(item.p.ma?' · '+compact(item.p.ma)+' A':'')));
+ else{
+  row.classList.add(item.p.fixed?'standard':'device');
+  if(!item.p.fixed)button.append(elem('span','tag',item.maxMv?'Auto':compact(item.p.mv)+' V'));
+ }
+ button.title=item.name+'\n'+summary(item.p)+(item.note?'\n'+item.note:'');
+ button.setAttribute('aria-label','Load '+item.name);button.onclick=()=>pick(item);
+ row.append(button);row._entry=item;
+ if(personal){
+  const manage=elem('button','smallIcon manage');manage.append(icon('dotsIcon'));
+  manage.title='Manage '+item.name;manage.setAttribute('aria-label',manage.title);
+  manage.onclick=()=>form(item,true);row.append(manage);
+ }
+ return row;
+}
+function listProfiles(){
+ $('mine').replaceChildren(...mine.map(x=>rowFor(x,true)));
+ const builtins=factory.map(x=>rowFor(x,false));
+ builtins.splice(steps.length,0,elem('h3','cap sideLabel','Devices'));
+ $('factory').replaceChildren(...builtins);
+ hide('emptyLibrary',mine.length||invalidStore);displayEditor();
+}
+function storeStatus(message,bad=false){
+ txt('storeInfo',message);$('storeHint').classList.toggle('bad',bad);
+}
+function displayEditor(){
+ const p=draft(),different=selected&&!same(selected.p,p);
+ const personal=selected&&mine.includes(selected);
+ const blocked=!!lock||!!pending||!bookReady||!!issue(p)||!!(snap&&!snap.status)||deviceLimit(p);
+ $('importProfiles').disabled=$('exportProfiles').disabled=!!lock||!!pending||!bookReady;
+ $('savePreset').disabled=$('createProfile').disabled=blocked;
+ $('drawerButton').disabled=$('helpBtn').disabled=!!lock;
+ txt('saveText',personal?'Save changes':'Save profile');
+ txt('activeName',selected?selected.name+(different?' · Edited':''):snap&&snap.status===2?(isChanged(p)?'Edited settings':'Cable settings'):'New profile');
+ $('activeName').title=$('activeName').textContent;
+ txt('profileNote',selected&&(!different||selected.maxMv)?selected.note:'');hide('profileNote',!$('profileNote').textContent);
+ $('profileNote').classList.toggle('deviceCaution',!!(selected&&selected.maxMv));
+ for(const el of document.querySelectorAll('.item')){
+  const curr=el._entry===selected;
+  el.classList.toggle('current',curr);el.firstChild.setAttribute('aria-pressed',String(curr));
+  el.firstChild.disabled=!!lock||!!(snap&&!snap.status);
+  if(el.children[1])el.children[1].disabled=!!lock||!!pending||!bookReady;
+ }
+ txt('modeHint',fixed?'Pick a fixed voltage offered by the charger.':'Enter a voltage or choose a starting value.');
+}
+function validItem(item){
+ if(!item||!safeText(item.name)||!item.name.trim()||item.name.length>52||!safeText(item.note)||item.note.length>140)return false;
+ const p=item.p;
+ return !!p&&Number.isInteger(p.mv)&&Number.isInteger(p.ma)&&['fixed','manual','emark','epr'].every(k=>typeof p[k]==='boolean')
+   &&p.manual===(p.ma>0)&&p.ma>=0&&!issue(p);
+}
+function decodeBook(hexdata){
+ if(!hexdata)return [];
+ if(hexdata.length>262144||hexdata.length%2||!/^[0-9a-f]+$/.test(hexdata))throw Error('encoding');
+ const obj=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes(hexdata)));
+ if(!obj||obj.version!==1||!Array.isArray(obj.items)||obj.items.length>100||!obj.items.every(validItem))throw Error('profile data');
+ // A later release may add a built-in whose name a user already owns.
+ const names=obj.items.map(x=>folded(x.name));if(new Set(names).size!==names.length)throw Error('name');
+ return obj.items.map(x=>({name:x.name,note:x.note,p:{mv:x.p.mv,ma:x.p.ma,manual:x.p.manual,fixed:x.p.fixed,emark:x.p.emark,epr:x.p.epr}}));
+}
+function receiveBook(e){
+ let read,why='';
+ if(e.status)why=e.status===2?'Profiles changed outside Studio. Reopen the app.':e.status===3?'Unrecognized profile file. Saving is disabled.':'Cannot access profiles. Check the Mac storage location.';
+ try{if(!why)read=decodeBook(e.data);}catch(_){why='Unrecognized profile file. Your file was left in place.';}
+ const op=pending;pending=null;
+ if(op&&e.data!==op.data&&!why)why='Saved profiles could not be verified. Reopen Studio.';
+ if(why){
+  invalidStore=true;bookReady=false;storeStatus(why,true);
+  if(op){lock='';if(op.imported)shareNotice('Could not save profiles',why);else{closeSheet('editorSheet');editing=null;}}
+  listProfiles();paint();return;
+ }
+ mine=read;bookReady=true;invalidStore=false;
+ if(op){
+  lock='';const next=mine[op.index];
+  if(op.select)selected=next||null;
+  else if(selected&&!factory.includes(selected))selected=mine.find(x=>folded(x.name)===folded(op.keep))||null;
+  if(op.imported){
+   closeExchange();storeStatus(countProfiles(op.imported)+' imported');
+  }else{
+   closeSheet('editorSheet');editing=null;
+   storeStatus(op.removed?'Profile deleted':'Saved on this Mac');
+  }
+ }else storeStatus('On this Mac');
+ listProfiles();paint();
+ if(op&&op.imported){
+  if(window.innerWidth<990&&!uncertain&&!error)reportNote(countProfiles(op.imported)+' imported. Open Profiles to choose one.','good','checkIcon');
+  const added=$('mine').children[mine.length-op.imported];
+  if(added&&window.innerWidth>=990)added.scrollIntoView({block:'nearest'});
+ }
+}
+function describeIn(id,p){
+ const el=$(id);el.replaceChildren(elem('strong','',decimal(p.mv)+' V · '+(p.ma?decimal(p.ma)+' A requested':'Auto current')),
+   document.createTextNode((p.fixed?'Fixed':'Custom')+' · '+flags(p)));
+}
+function form(item,manage=false,clone=false){
+ if(!bookReady||lock||pending||showing())return;
+ const target=manage?item.p:draft();if(issue(target))return;
+ drawer(false);editing={item:clone?null:item,p:target,manage,removing:false};
+ txt('formTitle',clone?'Save a copy':manage?'Manage profile':item?'Update profile':'New profile');
+ txt('formIntro',manage?'To adjust the output, load the profile and edit its settings.':'Save the editor settings on this Mac. The cable stays unchanged.');
+ describeIn('profileSummary',target);
+ $('profileName').value=item?(clone?(item.name.slice(0,46)+' copy'):item.name):'';
+ $('memo').value=item?item.note:'';
+ for(const id of ['nameLabel','noteLabel','storeProfile'])hide(id,false);
+ hide('remove',!item||clone||!manage);hide('makeCopy',!item||clone);hide('cancelForm',!!item&&!clone);
+ txt('storeProfile',item&&!clone?'Save changes':'Save profile');
+ $('storeProfile').className='primary';
+ for(const el of $('editorSheet').querySelectorAll('input,button'))el.disabled=false;
+ openSheet('editorSheet','profileName');$('profileName').select();validateForm();
+}
+function validateForm(){
+ if(!editing||editing.removing)return;
+ const n=$('profileName').value.trim().normalize('NFC'),note=$('memo').value.trim().normalize('NFC');
+ let why='';
+ if(!safeText(n)||!safeText(note)||n.length>52||note.length>140)why='Use a short name and one line of notes.';
+ else if(!editing.item&&mine.length>=100)why='You have reached 100 custom profiles.';
+ else if((!editing.item||folded(editing.item.name)!==folded(n))&&factory.concat(mine).some(x=>x!==editing.item&&folded(x.name)===folded(n)))why='Choose a different name. A profile already uses this one.';
+ $('storeProfile').disabled=!n||!!why;
+ txt('formMessage',why||'Only the voltage, current request, E-Mark and EPR settings go on the cable.');
+ $('formMessage').className=why?'bad':'hint';
+}
+function saveNow(){
+ if(!editing||pending||lock||$('storeProfile').disabled||!bookReady)return;
+ const {item,p,removing,manage}=editing;
+ const list=mine.slice();let i=item?mine.indexOf(item):mine.length;
+ if(i<0)return;
+ if(removing){if(!item)return;list.splice(i,1);}
+ else{
+  validateForm();if($('storeProfile').disabled)return;
+  const entry={name:$('profileName').value.trim().normalize('NFC'),note:$('memo').value.trim().normalize('NFC'),p};
+  if(!validItem(entry))return;
+  list[i]=entry;
+ }
+ const data=Array.from(new TextEncoder().encode(JSON.stringify({version:1,items:list})),hex).join('');
+ if(data.length>262144){txt('formMessage','The profile file is full. Shorten notes or remove an unused profile.');return;}
+ pending={index:removing?-1:i,data,removed:removing,select:(!manage||selected===item),keep:selected?selected.name:''};
+ lock='saving';
+ for(const el of $('editorSheet').querySelectorAll('input,button'))el.disabled=true;
+ txt('formMessage','Saving on this Mac…');
+ persistProfiles(data);
+}
+function persistProfiles(data){
+ if(usb)usb.postMessage('profiles/'+data);
+ else{
+  try{localStorage.setItem('studio.demo.v1',data);receiveBook({status:0,data:localStorage.getItem('studio.demo.v1')});}
+  catch(_){receiveBook({status:1});}
+ }
+}
+function cancelForm(){if(pending)return;closeSheet('editorSheet');editing=null;}
+$('profileName').oninput=$('memo').oninput=validateForm;
+$('remove').onclick=()=>{
+ if(!editing||!editing.item||pending)return;
+ editing.removing=true;txt('formTitle','Delete this profile?');txt('formIntro',editing.item.name);
+ describeIn('profileSummary',editing.item.p);
+ for(const id of ['remove','makeCopy','nameLabel','noteLabel'])hide(id,true);
+ hide('cancelForm',false);txt('formMessage','Removes this profile from your Mac. The cable stays unchanged.');
+ $('formMessage').className='hint';$('storeProfile').disabled=false;
+ $('storeProfile').className='destructive';txt('storeProfile','Delete profile');$('cancelForm').focus();
+};
+$('makeCopy').onclick=()=>{
+ const {item,manage}=editing;cancelForm();form(item,manage,true);
+};
+$('formClose').onclick=$('cancelForm').onclick=cancelForm;
+$('storeProfile').onclick=saveNow;
+$('savePreset').onclick=()=>form(mine.includes(selected)?selected:null);
+$('createProfile').onclick=()=>form(null);
+$('drawerButton').onclick=()=>drawer(true);
+$('shade').onclick=$('hideLibrary').onclick=()=>drawer(false);
+window.addEventListener('resize',()=>{if(window.innerWidth>=990)drawer(false);});
+
+// Profile exchange uses a separate, versioned format. Only explicit selection
+// followed by Import can append to the local book. No cable messages here.
+let exchange=null,fileAction='';
+const countProfiles=n=>n+(n===1?' profile':' profiles');
+const fileFormat='PDC005-Studio';
+const asHex=data=>Array.from(data,hex).join('');
+const encodeDoc=doc=>asHex(new TextEncoder().encode(JSON.stringify(doc)));
+const exact=(obj,keys)=>!!obj&&typeof obj==='object'&&!Array.isArray(obj)&&
+ Object.keys(obj).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(obj,k));
+function portable(item,notes){
+ const value={name:item.name,note:notes?item.note:'',p:{}};
+ for(const k of fields)value.p[k]=item.p[k];
+ return value;
+}
+function decodeShared(data){
+ if(typeof data!=='string'||data.length>262144||data.length%2||!/^[0-9a-f]+$/.test(data))
+  throw Error('Invalid or oversized profile file.');
+ let obj;
+ try{obj=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes(data)));}
+ catch(_){throw Error('The file must contain valid UTF-8 JSON.');}
+ if(!exact(obj,['format','version','items'])||obj.format!==fileFormat||obj.version!==1||!Array.isArray(obj.items))
+  throw Error('Choose a JSON file exported by PDC005 Studio using sharing format 1.');
+ if(!obj.items.length||obj.items.length>100)throw Error('A file must contain 1 to 100 profiles.');
+ const names=new Set();
+ return obj.items.map((x,i)=>{
+  if(!exact(x,['name','note','p'])||!exact(x.p,fields)||!validItem(x)||
+    /[\u0080-\u009f\u2028\u2029\ud800-\udfff]/u.test(x.name+x.note))
+   throw Error('Profile '+(i+1)+' contains invalid settings or text. Check its voltage, current, flags and name.');
+  const clean=portable(x,true);
+  clean.name=clean.name.trim().normalize('NFC');
+  clean.note=clean.note.trim().normalize('NFC');
+  const key=folded(clean.name);
+  if(!validItem(clean)||!clean.name.replace(/[\u200b-\u200f\ufeff]/g,'').trim()||names.has(key))
+   throw Error('Each profile in the file needs a unique, visible name.');
+  names.add(key);return clean;
+ });
+}
+function planImport(items){
+ const byName=new Map(),reserved=new Set(items.map(x=>folded(x.name)));
+ for(const x of factory.concat(mine)){
+  const key=folded(x.name);
+  if(!byName.has(key))byName.set(key,[]);
+  byName.get(key).push(x);
+ }
+ return items.map(item=>{
+  let name=item.name,idx=1;
+  for(;;){
+   const key=folded(name),taken=byName.get(key)||[];
+   const known=taken.find(x=>same(x.p,item.p)&&(item.note===x.note||(!item.note&&factory.includes(x))));
+   if(known)return {item:{...item,name},already:true,why:factory.includes(known)?'Already built in':'Already saved'};
+   if(!taken.length&&(idx===1||!reserved.has(key)))break;
+   const suffix=' ('+(++idx)+')';
+   let base=item.name.slice(0,52-suffix.length).replace(/[\ud800-\udbff]$/,'').trimEnd();
+   name=base+suffix;
+  }
+  const value={...item,name};
+  byName.set(folded(name),[value]);
+  return {item:value,checked:true,why:name===item.name?'':'Name in use. Adding a copy of “'+item.name+'”.'};
+ });
+}
+function closeExchange(){
+ if(fileAction||pending)return;
+ closeSheet('shareSheet');exchange=null;
+}
+function shareNotice(title,message){
+ exchange={mode:'notice'};
+ txt('shareTitle',title);txt('shareIntro',message);
+ for(const k of ['shareTabs','shareTools','shareRows','shareMessage','shareConfirm'])hide(k,true);
+ $('shareRows').replaceChildren();
+ $('shareIcon').setAttribute('href','#alertIcon');
+ txt('shareCancel','Close');$('shareClose').disabled=$('shareCancel').disabled=false;
+ if($('shareSheet').hidden)openSheet('shareSheet','shareCancel');else $('shareCancel').focus();
+}
+function beginImport(){
+ if(lock||fileAction||pending||!bookReady||showing())return;
+ drawer(false);
+ if(!usb){$('browserImport').value='';$('browserImport').click();return;}
+ fileAction='import';lock='file';paint();usb.postMessage('share/import');
+}
+function beginExport(){
+ if(lock||fileAction||pending||!bookReady||showing())return;
+ drawer(false);exportGroup(!mine.length||factory.includes(selected));
+}
+function exportGroup(builtIn){
+ if(fileAction||pending||lock)return;
+ const list=builtIn?factory:mine;
+ exchange={mode:'export',builtIn,rows:list.map(item=>({item,checked:item===selected||list.length===1}))};
+ $('shareNotes').checked=builtIn;
+ showExchange();
+}
+function showExchange(){
+ const exp=exchange.mode==='export';
+ $('shareIcon').setAttribute('href',exp?'#exportIcon':'#importIcon');
+ txt('shareTitle',exp?'Export profiles':'Review imported profiles');
+ txt('shareIntro',exp?'Choose saved profiles for a new JSON file. Unsaved edits and charger history stay out of the file.':
+   'Check the settings before adding profiles to this Mac. Your editor and cable will stay unchanged.');
+ for(const k of ['shareTools','shareRows','shareMessage','shareConfirm'])hide(k,false);
+ hide('shareTabs',!exp||!mine.length);
+ pressed('sharePersonal',!exchange.builtIn);pressed('shareBuiltins',exchange.builtIn);
+ hide('notesOption',!exp||!exchange.rows.some(r=>r.item.note));
+ txt('shareCancel','Cancel');
+ for(const el of $('sharePanel').querySelectorAll('button,input'))el.disabled=false;
+ const list=$('shareRows');list.replaceChildren();list.scrollTop=0;
+ for(const r of exchange.rows){
+  const item=r.item,p=item.p,label=elem('label','exchangeRow'),input=document.createElement('input');
+  input.type='checkbox';input.checked=!!r.checked;input.disabled=!!r.already;
+  input.setAttribute('aria-label',item.name);
+  const body=elem('div','body'),heading=elem('div','row');
+  heading.append(elem('span','profileTitle',item.name),elem('span','power',decimal(p.mv)+' V · '+(p.ma?decimal(p.ma)+' A':'Auto')));
+  body.append(heading,elem('small','', (p.fixed?'Fixed':'Custom')+' · '+flags(p)));
+  if(item.note)body.append(elem('small','memo',item.note));
+  if(r.why)body.append(elem('small',r.already?'good':'warn',r.why));
+  label.append(input,body);list.append(label);
+  label.classList.toggle('already',!!r.already);
+  r.input=input;r.label=label;
+  input.onchange=()=>{r.checked=input.checked;refreshExchange();};
+ }
+ refreshExchange();
+ if($('shareSheet').hidden)openSheet('shareSheet','shareClose');
+ const first=list.querySelector('input:checked');
+ if(first)first.scrollIntoView({block:'nearest'});
+}
+function refreshExchange(){
+ if(!exchange||exchange.mode==='notice')return;
+ const exp=exchange.mode==='export',available=exchange.rows.filter(r=>!r.already);
+ const chosen=available.filter(r=>r.checked),n=chosen.length,remaining=100-mine.length;
+ const busy=!!pending||!!fileAction;
+ for(const el of $('sharePanel').querySelectorAll('button,input'))el.disabled=busy;
+ for(const r of exchange.rows){
+  r.label.classList.toggle('chosen',!!r.checked);
+  r.input.checked=!!r.checked;r.input.disabled=busy||!!r.already;
+  const memo=r.label.querySelector('.memo');
+  if(memo)memo.hidden=exp&&!$('shareNotes').checked&&!exchange.builtIn;
+ }
+ $('shareAll').disabled=busy||!available.length;
+ $('shareAll').checked=n>0&&n===available.length;
+ $('shareAll').indeterminate=n>0&&n<available.length;
+ txt('shareCount',n+' of '+available.length+' selected');
+ txt('shareConfirm',busy?(exp?'Exporting…':'Importing…'):(exp?'Export':'Import')+(n?' '+countProfiles(n):'')+(exp?'…':''));
+ $('shareConfirm').disabled=busy||!n||(!exp&&n>remaining);
+ let msg=exp?($('shareNotes').checked?'Names, power settings and notes will be included. Check notes for private details.':
+  'Only profile names and power settings will be included.'):'Matching profiles are skipped. Name conflicts get a numbered copy.';
+ let tone='';
+ if(!exp&&!available.length)msg='All these profiles are already available. Nothing needs to be imported.';
+ else if(!exp&&n>remaining){tone='bad';msg='Room for '+countProfiles(remaining)+' on this Mac. Select fewer profiles to continue.';}
+ else if(!exp&&chosen.some(r=>r.item.p.manual)){tone='warn';msg='Manual current selected. If the power bank cannot supply it at the target voltage, output may fall back to 5 V.';}
+ else if(!exp&&chosen.some(r=>r.item.p.mv>20000)){tone='warn';msg='Extended range selected. Verify the equipment and connection are rated for this voltage.';}
+ $('shareMessage').className=tone;txt('shareMessage',msg);
+}
+function applyExchange(){
+ if(!exchange||pending||lock||fileAction||$('shareConfirm').disabled)return;
+ const chosen=exchange.rows.filter(r=>r.checked&&!r.already).map(r=>r.item);
+ if(!chosen.length||!chosen.every(validItem))return;
+ if(exchange.mode==='import'){
+  if(!bookReady||mine.length+chosen.length>100)return;
+  const data=encodeDoc({version:1,items:mine.concat(chosen)});
+  try{decodeBook(data);}catch(_){shareNotice('Cannot import profiles','The combined profile list is invalid or too large. The file was left unchanged.');return;}
+  pending={data,imported:chosen.length,keep:selected?selected.name:''};
+  lock='saving';refreshExchange();paint();persistProfiles(data);return;
+ }
+ if(exchange.mode!=='export')return;
+ const doc={format:fileFormat,version:1,items:chosen.map(x=>portable(x,$('shareNotes').checked))};
+ const data=encodeDoc(doc);
+ try{decodeShared(data);}catch(_){shareNotice('Cannot export profiles','Check the names, notes and settings. Try a smaller selection.');return;}
+ fileAction='export';lock='file';refreshExchange();paint();
+ if(usb){usb.postMessage('share/export/'+data);return;}
+ // Browser-only demo for the bundled source. The Mac app uses native panels.
+ try{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(doc)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download='PDC005-Profiles.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);transferResult({status:0});
+ }catch(_){transferResult({status:1});}
+}
+function transferResult(e){
+ if(!fileAction)return;
+ const mode=fileAction;fileAction='';lock='';paint();
+ if(e.status===4){if(mode==='export')refreshExchange();return;}
+ if(e.status!==0){
+  const why=e.status===2?'That file already exists. Choose a new name.':
+   e.status===3?'Choose a nonempty .json file up to 128 KiB.':
+   mode==='export'?'Could not verify the exported file. Try a new name in a writable folder.':'Could not read this file. Choose a local JSON document.';
+  if(mode==='export'&&exchange){
+   refreshExchange();txt('shareMessage',why);$('shareMessage').className='bad';
+  }else shareNotice('Cannot import profiles',why);
+  return;
+ }
+ if(mode==='export'){
+  const n=exchange.rows.filter(r=>r.checked).length;
+  const message=usb?countProfiles(n)+' exported':'Download requested';
+  closeExchange();storeStatus(message);
+  if(window.innerWidth<990&&!uncertain&&!error)reportNote(message+'.','good','checkIcon');
+  return;
+ }
+ try{
+  const rows=planImport(decodeShared(e.data));
+  exchange={mode:'import',rows};showExchange();
+ }catch(reason){shareNotice('Cannot import profiles',reason.message+' No profiles were added.');}
+}
+$('browserImport').onchange=async()=>{
+ const file=$('browserImport').files[0];
+ if(usb||!file||fileAction||lock||showing()||!bookReady)return;
+ fileAction='import';lock='file';paint();
+ if(!/\.json$/i.test(file.name)||!file.size||file.size>131072){transferResult({status:3});return;}
+ try{transferResult({status:0,data:asHex(new Uint8Array(await file.arrayBuffer()))});}
+ catch(_){transferResult({status:1});}
+};
+$('sharePersonal').onclick=()=>exportGroup(false);
+$('shareBuiltins').onclick=()=>exportGroup(true);
+$('importProfiles').onclick=beginImport;$('exportProfiles').onclick=beginExport;
+$('shareAll').onchange=()=>{
+ if(!exchange||fileAction||pending)return;
+ for(const r of exchange.rows)if(!r.already)r.checked=$('shareAll').checked;
+ refreshExchange();
+};
+$('shareNotes').onchange=refreshExchange;
+$('shareCancel').onclick=$('shareClose').onclick=closeExchange;
+$('shareConfirm').onclick=applyExchange;
+
+// The guide is bundled with the app. Topics work offline.
+const guideTopics={
+ start:['Getting started','How a trigger cable works',
+ 'The PDC005 asks a USB-C power supply for a voltage and routes power to a DC barrel plug. The equipment at that plug has no say in the negotiation.',
+ 'Read the device label. Match its DC input voltage, plug size and polarity. Check that the power supply and every connector can carry the required current.',
+ 'Disconnect the equipment. Plug one cable into the Mac and select Read cable. Edit the output or load a profile. Review the settings before writing.',
+ 'After verification, reconnect the cable to the intended power source. Check the voltage and polarity with a meter before connecting equipment.'],
+ profiles:['Profiles','Profiles and cable settings',
+ 'A profile keeps a voltage, mode, current request, E-Mark and EPR settings together. Its name and note stay on this Mac.',
+ 'Set up the editor and click Save profile. Choose a saved profile to load it. To update it, adjust the output and choose Save changes. The ••• button lets you rename, copy or delete a profile.',
+ 'You can edit and save profiles offline. When you connect a cable, read it first and select the profile you want. Reading clears the current draft.',
+ 'Only Review write followed by confirmation programs the cable. Saving, editing or deleting a profile leaves USB settings untouched.'],
+ exchange:['Share profiles','Exchange profiles as JSON files',
+ 'Choose Export in Profiles. Select one or more saved profiles, or switch to Built-in. Select Include notes if you want to share your personal notes. Pick a new file name.',
+ 'The JSON file contains the selected names and power settings, plus any included notes. It contains no USB history or computer identifiers. Send the file to the recipient yourself.',
+ 'Choose Import and open the file. Check each voltage and current, then select the entries to add. Existing profiles stay in place. Exact matches are skipped and name conflicts get a number.',
+ 'Importing leaves the editor and cable unchanged. Check shared values against your equipment before choosing a profile and reviewing a write.'],
+ voltage:['Fixed or custom','Choose the voltage mode',
+ 'Fixed requests a single voltage offered by the charger. Common choices include 5, 9, 15 and 20 V. Some chargers also offer 12 V. A 28 V request requires Extended Power Range.',
+ 'Custom lets you enter a precise voltage. The cable can consider fixed, PPS and AVS options. For example, a 16 V device may need a charger with an adjustable range that includes 16 V.',
+ 'This editor accepts 5–28 V. Use steps of 0.02 V through 20 V and 0.10 V above 20 V. A compatible source still has to offer the requested setting.',
+ 'Match your equipment’s input rating exactly. If a source cannot supply the target, the cable may fall back to 5 V.'],
+ amps:['Current & watts','How much current to request',
+ 'Voltage (V) is the electrical potential at the plug. Current (A) is what the equipment draws. Power (W) equals voltage times current. At 12 V, 2 A is 24 W.',
+ 'Auto lets the cable negotiate. Set amps requests a specific current. Asking for 5 A at 13.8 V from a power bank offering only 3 A there may cause a fallback to 5 V. Other sources may ignore the request.',
+ 'A device rated for 12 V and 2 A can draw the current it needs from a compatible 12 V, 3 A supply. Check its startup requirements as well.',
+ 'Use Auto if you only need to select a voltage. A current request does not provide overcurrent protection. Check the actual output with a meter.'],
+ mark:['E-Mark','Electronic cable identification',
+ 'An electronic marker tells the charger what the cable supports. This switch enables the PDC005’s virtual marker. Studio leaves the marker data itself unchanged.',
+ 'Turn E-Mark on for requests above 3 A, including a 5 A request at 12 V, or whenever you enable EPR. The charger and cable must both support that current.',
+ 'Turning this on cannot upgrade the wiring or add capabilities to the charger. A source can still limit current.',
+ 'Always check the ratings of the cable, barrel connector and equipment.'],
+ epr:['EPR & SPR','Extended Power Range (EPR)',
+ 'Standard Power Range (SPR) covers ordinary fixed USB Power Delivery voltages through 20 V. A suitable 5 A setup can supply up to 100 W at 20 V without EPR.',
+ 'EPR lets a compatible charger and cable negotiate higher voltages. For this cable, choose EPR and E-Mark for targets above 20 V, such as 24 V adjustable or 28 V fixed.',
+ 'The editor stops at 28 V and 5 A. Reaching 140 W requires a 28 V, 5 A supply and a connection rated for that power.',
+ 'Leave EPR off for ordinary voltages unless your setup requires it. EPR alone does not increase available current.'],
+ pps:['PPS & AVS','Adjustable voltage ranges',
+ 'Programmable Power Supply (PPS) lets a compatible USB-C charger adjust voltage in small steps. A 5–11 V PPS range includes 8.4 V but cannot supply 16 V through that range.',
+ 'Adjustable Voltage Supply (AVS) is another USB Power Delivery mode. Some chargers offer AVS through 20 V. Extended-range AVS also supports higher targets with EPR enabled.',
+ 'The cable chooses among available modes when you select Custom. The graph shows one cached PPS range. Open Details to see other ranges.',
+ 'A matching range is only an indication. Charger power limits, current, the selected port and other connected devices can affect the result.'],
+ history:['Charger history','What the cable remembers',
+ 'USB Power Delivery (PD) lets the charger advertise power options. Each option is a Power Data Object (PDO). An adjustable range is an augmented PDO, or APDO.',
+ 'With the barrel plug free, connect to the power source you want to check. Then reconnect to the Mac and click Read cable. The cable may retain an older negotiation.',
+ 'The graph shows historical data. Green marks a PPS range and the gold marker shows your target. Fixed voltages are listed separately. Calculations use advertised limits.',
+ 'The cache cannot identify the source or measure live voltage and current. A 5 V fallback is possible. Studio cannot program a 0 V cutoff.'],
+ writing:['Writing safely','What happens during a write',
+ 'The app checks the connected cable and compares its settings with your last read. It stops if the device, firmware or stored data is unexpected.',
+ 'After you confirm, the app unlocks the settings area, erases it, writes the new record, locks it again and checks two independent reads.',
+ 'Keep USB connected until the result appears. If verification fails, leave equipment disconnected and read the cable again. Avoid repeating the write blindly.',
+ 'A verified write confirms the saved settings. Use a meter to check actual voltage and polarity before connecting equipment.']
+};
+function openTopic(key){
+ const t=guideTopics[key]||guideTopics.start;
+ for(const b of $('guideNav').children)b.setAttribute('aria-pressed',String(b.dataset.key===key));
+ const article=$('guidance');article.replaceChildren();
+ t.slice(1).forEach((line,i)=>{
+  const el=document.createElement(i?'p':'h3');
+  el.textContent=line;if(i===t.length-2)el.className='callout';article.append(el);
+ });
+ article.scrollTop=0;
+}
+function showHelp(key){
+ if(lock||showing())return;
+ drawer(false);openSheet('helpSheet','helpClose');openTopic(key);
+}
+for(const [key,entry] of Object.entries(guideTopics)){
+ const btn=document.createElement('button');btn.dataset.key=key;btn.textContent=entry[0];
+ btn.onclick=()=>openTopic(key);$('guideNav').append(btn);
+}
+document.querySelectorAll('[data-help]').forEach(el=>el.onclick=()=>showHelp(el.dataset.help));
+$('helpClose').onclick=()=>closeSheet('helpSheet');
+
+// One real event per protocol stage. The display never starts a USB operation.
+const stages=['Check the cable and firmware','Compare settings and inspect the memory area','Unlock the settings area','Erase the settings page','Write the new profile','Lock the settings area','Verify with two independent reads'];
+let stepNow=0,jobTimer=0,jobSimulation=false,jobActive=false;
+for(const name of stages){
+ const row=elem('li','');row.append(elem('b',''),document.createTextNode(name));$('phaseList').append(row);
+}
+function displayStage(phase){
+ const done=phase==='done',failed=phase==='error';
+ $('progressCard').dataset.state=phase;
+ const complete=done?stages.length:Math.max(0,stepNow-1);
+ $('stepTrack').setAttribute('aria-valuenow',String(complete));
+ $('stepValue').style.width=100*complete/stages.length+'%';
+ txt('stepNumber',done?'7 of 7':(Math.max(1,stepNow))+' of 7');
+ Array.from($('phaseList').children).forEach((row,i)=>{
+  const current=stepNow===i+1;
+  row.className=i<complete?'done':current?(failed?'failed bad':'now'):'';
+  row.firstChild.textContent=i<complete?'✓':current&&failed?'!':String(i+1);
+ });
+}
+function startJob(simulated){
+ if(jobActive)return;
+ jobActive=true;jobSimulation=simulated;stepNow=1;
+ if(showing()==='overlay')closeDetails();
+ if(showing()==='helpSheet')closeSheet('helpSheet');
+ if(showing()==='editorSheet')cancelForm();
+ drawer(false);hide('jobDone',true);
+ txt('stepTopic',simulated?'Demo · no USB access':'Cable programming');
+ txt('jobTitle',simulated?'Write preview':'Writing settings');
+ $('jobTitle').className='';
+ txt('jobNote',simulated?'Simulated steps. No cable will be changed.':'Keep USB connected and the output plug disconnected.');
+ if(issue(draft()))txt('writeSummary','Checking the connected PDC005.');else describeIn('writeSummary',draft());
+ displayStage('active');openSheet('job','progressCard');
+}
+function progress(n){
+ if(!jobActive||!Number.isInteger(n)||n<stepNow||n>stages.length||n<1)return;
+ stepNow=n;displayStage('active');
+ clearTimeout(jobTimer);
+ if(!jobSimulation){
+  txt('jobNote','Keep USB connected and the output plug disconnected.');
+  jobTimer=setTimeout(()=>{if(jobActive)txt('jobNote','Waiting for the cable. Keep USB connected. No automatic retry will run.');},4000);
+ }
+}
+function finishJob(success,message='',risk=false){
+ if(!jobActive)return;
+ clearTimeout(jobTimer);jobActive=false;
+ displayStage(success?'done':'error');
+ txt('jobTitle',success?(jobSimulation?'Preview finished':'Write verified'):(risk?'Verification incomplete':'Write stopped'));
+ $('jobTitle').className=success?'good':'bad';
+ if(success&&!jobSimulation)describeIn('writeSummary',base);
+ txt('jobNote',success?(jobSimulation?'This was a simulation. No settings were sent to a cable.':
+  'Both reads matched the new profile. Check voltage and polarity with a meter before connecting equipment.'):
+  message+(risk?' Keep equipment disconnected. Read the cable again before doing anything else.':' The settings page was left unchanged.'));
+ hide('jobDone',false);$('jobDone').focus();
+}
+function dismissResult(){
+ if(jobActive)return;
+ closeSheet('job');jobSimulation=false;stepNow=0;
+}
+function previewJob(){
+ if(lock||!demo||showing()||issue(draft()))return;
+ lock='preview';paint();startJob(true);let i=1;
+ const tick=()=>{
+  if(i<=stages.length){progress(i++);jobTimer=setTimeout(tick,370);}
+  else{lock='';paint();finishJob(true);}
+ };
+ tick();
+}
+$('jobDone').onclick=dismissResult;
+$('previewWrite').onclick=previewJob;
+function handleSheetKeys(e){
+ const id=showing();
+ const hasDrawer=$('app').classList.contains('drawer');
+ if(!id&&!hasDrawer)return;
+ if(e.key==='Escape'){
+  e.preventDefault();
+  if(id==='job')dismissResult();
+  else if(id==='overlay')closeDetails();
+  else if(id==='editorSheet')cancelForm();
+  else if(id==='shareSheet')closeExchange();
+  else if(id==='helpSheet')closeSheet('helpSheet');
+  else drawer(false);
+  return;
+ }
+ if(e.key==='Enter'&&id==='editorSheet'&&editing&&!editing.removing&&e.target.tagName==='INPUT'){
+  e.preventDefault();saveNow();return;
+ }
+ if(e.key!=='Tab')return;
+ const nodes=Array.from($(id||'side').querySelectorAll('button,input,pre,[tabindex="0"]')).filter(el=>
+   !el.disabled&&el.getClientRects().length>0);
+ if(!nodes.length){e.preventDefault();return;}
+ const at=nodes.indexOf(document.activeElement);
+ if(at<0||(!e.shiftKey&&at===nodes.length-1)||(e.shiftKey&&at===0)){
+  e.preventDefault();nodes[e.shiftKey?nodes.length-1:0].focus();
+ }
+}
+document.addEventListener('keydown',handleSheetKeys);
+
+listProfiles();load(preset);
+if(usb)usb.postMessage('ready');
+else{
+ let data='';try{data=localStorage.getItem('studio.demo.v1')||'';}catch(_){}
+ receiveBook({status:0,data});beginDemo();
+}
+})();
+</script>
+</body></html>
